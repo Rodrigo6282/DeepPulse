@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DeepPulse</title>
+<style>
+:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2230;--muted:#667085;--line:#e3e6ea;--accent:#0b6bcb;--ok:#18794e;--bad:#b42318}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
+header{background:var(--ink);color:#fff;padding:16px 16px 14px}
+header h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.2px}
+header p{margin:4px 0 0;color:#c7cdd8;font-size:13px}
+main{max-width:640px;margin:0 auto;padding:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
+h2{font-size:15px;margin:0 0 10px;font-weight:650}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.muted{color:var(--muted);font-size:13px}
+.rule{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.rule-head{display:flex;align-items:center;gap:10px}
+.rule-head strong{flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.grid label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
+input[type=number],input[type=password],input[type=text],select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
+input[type=color]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
+input[type=range]{width:100%}
+button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
+button.danger{color:var(--bad);border-color:#f1c0bb}
+.switch{position:relative;width:44px;height:26px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;background:#cfd4dc;border-radius:26px;transition:.15s}
+.switch span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
+.switch input:checked+span{background:var(--ok)}
+.switch input:checked+span:before{transform:translateX(18px)}
+.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;justify-content:center}
+.bar button{flex:1;max-width:300px;padding:11px}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;display:none;max-width:90%}
+#toast.bad{background:var(--bad)}
+.hours{display:flex;gap:8px;align-items:center}
+.hours select{width:auto}
+@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <h1>DeepPulse</h1>
+  <p id="sub">Cargando…</p>
+</header>
+<main>
+  <section>
+    <h2>Notificaciones por app</h2>
+    <p class="muted">Color del LED y patrón de pitidos de cada app. «Probar» guarda los cambios y reproduce el aviso.</p>
+    <div id="rules"></div>
+  </section>
+
+  <section>
+    <h2>General</h2>
+    <div class="row"><span>Brillo del LED <b id="bval"></b></span></div>
+    <input type="range" id="brightness" min="5" max="100" step="5">
+    <div class="row"><span>Sonido</span><label class="switch"><input type="checkbox" id="sound"><span></span></label></div>
+    <div class="row"><span>Horario de silencio<br><span class="muted">Solo LED, sin pitidos</span></span><label class="switch"><input type="checkbox" id="quiet_en"><span></span></label></div>
+    <div class="row hours"><span class="muted">De</span><select id="quiet_start"></select><span class="muted">a</span><select id="quiet_end"></select></div>
+    <p class="muted" id="clock"></p>
+  </section>
+
+  <section>
+    <h2>Teléfono</h2>
+    <div class="row"><span>Estado</span><span id="ble" class="muted"></span></div>
+    <div class="row"><span>Teléfonos emparejados</span><span id="bonds" class="muted"></span></div>
+    <div class="row"><span class="muted">Para cambiar de teléfono, olvida los emparejados y quita «DeepPulse» de la lista Bluetooth del teléfono.</span></div>
+    <button class="danger" id="forget">Olvidar teléfonos emparejados</button>
+  </section>
+
+  <section>
+    <h2>Red del portal</h2>
+    <div class="row"><span>Nombre</span><span id="ssid" class="muted"></span></div>
+    <label class="muted" for="ap_pass">Nueva contraseña (8 a 64 caracteres; vacío = sin cambios)</label>
+    <input type="password" id="ap_pass" autocomplete="new-password">
+    <div class="row"><span>Red abierta (sin contraseña)</span><label class="switch"><input type="checkbox" id="ap_open"><span></span></label></div>
+    <p class="muted">Los cambios de red se aplican la próxima vez que abras el portal.</p>
+  </section>
+
+  <section>
+    <h2>Sistema</h2>
+    <div class="row"><span>Firmware</span><span id="fw" class="muted"></span></div>
+    <div class="row"><span>Cargador</span><span id="charger" class="muted"></span></div>
+  </section>
+</main>
+
+<div class="bar">
+  <button id="exit">Salir</button>
+  <button class="primary" id="save">Guardar</button>
+</div>
+<div id="toast"></div>
+
+<script>
+const LABELS = {call:"Llamadas", whatsapp:"WhatsApp", slack:"Slack", discord:"Discord", messenger:"Messenger", other:"Otras apps"};
+const $ = id => document.getElementById(id);
+let state = null;
+
+function toast(msg, bad){
+  const t = $("toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.style.display = "block";
+  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2600);
+}
+
+async function post(url, data){
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
+                              body:new URLSearchParams(data || {}).toString()});
+  let j = {}; try { j = await r.json(); } catch(e) {}
+  if (!r.ok || j.ok === false) throw new Error(j.error || ("Error " + r.status));
+  return j;
+}
+
+function hours(sel){
+  for (let h = 0; h < 24; h++) { const o = document.createElement("option"); o.value = h; o.textContent = String(h).padStart(2,"0") + ":00"; sel.appendChild(o); }
+}
+
+function ruleCard(r){
+  const d = document.createElement("div"); d.className = "rule";
+  d.innerHTML =
+    `<div class="rule-head">
+       <input type="color" data-k="color" value="#${r.color}" aria-label="Color">
+       <strong>${LABELS[r.key] || r.key}</strong>
+       <button type="button" data-test>Probar</button>
+       <label class="switch"><input type="checkbox" data-k="en" ${r.en ? "checked" : ""}><span></span></label>
+     </div>
+     <div class="grid">
+       <label>Pitidos<input type="number" data-k="beeps" min="1" max="10" value="${r.beeps}"></label>
+       <label>Duración ms<input type="number" data-k="on" min="20" max="2000" step="10" value="${r.on}"></label>
+       <label>Pausa ms<input type="number" data-k="gap" min="20" max="2000" step="10" value="${r.gap}"></label>
+       <label>Repetir<input type="number" data-k="rep" min="1" max="5" value="${r.rep}"></label>
+     </div>`;
+  d.dataset.key = r.key;
+  d.querySelector("[data-test]").onclick = async () => {
+    try { await save(true); await post("/api/test", {rule:r.key}); toast("Probando " + (LABELS[r.key] || r.key)); }
+    catch(e){ toast(e.message, true); }
+  };
+  return d;
+}
+
+function render(s){
+  state = s;
+  $("sub").textContent = s.ssid + (s.time ? " · " + s.time : "");
+  const box = $("rules"); box.innerHTML = "";
+  s.rules.forEach(r => box.appendChild(ruleCard(r)));
+  $("brightness").value = s.brightness; $("bval").textContent = s.brightness + " %";
+  $("sound").checked = s.sound; $("quiet_en").checked = s.quiet_en;
+  $("quiet_start").value = s.quiet_start; $("quiet_end").value = s.quiet_end;
+  $("clock").textContent = s.time ? ("Hora de la placa: " + s.time + (s.quiet_now ? " (en silencio ahora)" : ""))
+                                  : "La placa aún no tiene hora: el horario de silencio no se aplica.";
+  $("ble").textContent = s.ble; $("bonds").textContent = s.bonds;
+  $("ssid").textContent = s.ssid; $("ap_open").checked = s.open;
+  $("fw").textContent = s.fw; $("charger").textContent = s.charger;
+}
+
+function collect(){
+  const data = {
+    brightness: $("brightness").value, sound: $("sound").checked ? 1 : 0,
+    quiet_en: $("quiet_en").checked ? 1 : 0, quiet_start: $("quiet_start").value, quiet_end: $("quiet_end").value,
+    ap_open: $("ap_open").checked ? 1 : 0
+  };
+  const pass = $("ap_pass").value;
+  if (pass && !$("ap_open").checked) data.ap_pass = pass;
+  document.querySelectorAll(".rule").forEach(d => {
+    const k = d.dataset.key, f = n => d.querySelector(`[data-k="${n}"]`);
+    data[k + "_en"] = f("en").checked ? 1 : 0;
+    data[k + "_color"] = f("color").value.replace("#", "");
+    ["beeps", "on", "gap", "rep"].forEach(n => data[k + "_" + n] = f(n).value);
+  });
+  return data;
+}
+
+async function save(quiet){
+  await post("/api/config", collect());
+  $("ap_pass").value = "";
+  if (!quiet) toast("Guardado");
+}
+
+async function load(){
+  const r = await fetch("/api/state", {cache:"no-store"});
+  render(await r.json());
+}
+
+hours($("quiet_start")); hours($("quiet_end"));
+$("brightness").oninput = e => $("bval").textContent = e.target.value + " %";
+$("save").onclick = async () => { try { await save(); await load(); } catch(e){ toast(e.message, true); } };
+$("forget").onclick = async () => {
+  if (!confirm("¿Olvidar todos los teléfonos emparejados?")) return;
+  try { await post("/api/forget"); toast("Teléfonos olvidados"); await load(); } catch(e){ toast(e.message, true); }
+};
+$("exit").onclick = async () => {
+  try { await post("/api/exit"); } catch(e) {}
+  document.body.innerHTML = '<main><section><h2>Portal cerrado</h2><p class="muted">Ya puedes desconectarte de la red DeepPulse. Para volver, mantén pulsado el botón 3 segundos.</p></section></main>';
+};
+
+(async () => {
+  try {
+    /* The board has no clock of its own: give it the phone's time for quiet hours. */
+    await post("/api/time", {epoch: Math.floor(Date.now() / 1000), tz: -new Date().getTimezoneOffset()});
+  } catch(e) {}
+  try { await load(); } catch(e) { toast("No se pudo leer el estado", true); }
+})();
+</script>
+</body>
+</html>

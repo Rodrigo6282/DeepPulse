@@ -1,0 +1,19 @@
+# Altium design files are not published (kept locally)
+hardware/
+*.rar
+
+# Firmware build output and generated config
+firmware/.pio/
+firmware/sdkconfig
+firmware/sdkconfig.*
+!firmware/sdkconfig.defaults
+
+# Flash dumps from boards (may contain pairing keys / WiFi credentials)
+firmware/backup/
+*.bin
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

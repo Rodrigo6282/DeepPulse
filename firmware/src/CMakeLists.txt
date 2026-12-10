@@ -1,0 +1,21 @@
+idf_component_register(
+    SRCS
+        "main.c"
+        "led.c"
+        "buzzer.c"
+        "button.c"
+        "battery.c"
+        "charger.c"
+        "app_console.c"
+        "notify.c"
+        "ancs.c"
+        "dp_ble.c"
+        "settings.c"
+        "portal.c"
+        "web_server.c"
+    INCLUDE_DIRS
+        "."
+        "../include"
+    EMBED_TXTFILES
+        "web/index.html"
+)
