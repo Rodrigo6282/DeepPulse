@@ -1,0 +1,28 @@
+# Console on the native USB-Serial-JTAG (USB-C connector J3)
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+
+# 4 MB flash on ESP32-C3-WROOM-02-H4
+CONFIG_ESPTOOLPY_FLASHSIZE_4MB=y
+
+# Brownout: the 3V3 rail comes from a LDO fed directly by the LiPo (no power path)
+CONFIG_ESP_BROWNOUT_DET=y
+
+# BLE: NimBLE host (smaller than Bluedroid), one phone at a time, bonds in NVS
+CONFIG_BT_ENABLED=y
+CONFIG_BT_BLUEDROID_ENABLED=n
+CONFIG_BT_NIMBLE_ENABLED=y
+CONFIG_BT_NIMBLE_NVS_PERSIST=y
+CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
+CONFIG_BT_NIMBLE_EXT_ADV=n
+
+# Custom partition table (3 MB app)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Portal web server: phones send long headers in captive-portal probes
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+CONFIG_LWIP_MAX_SOCKETS=16
+
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_FREERTOS_HZ=1000
