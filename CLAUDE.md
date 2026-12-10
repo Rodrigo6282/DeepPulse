@@ -71,6 +71,11 @@ DeepPulse/
 └── CLAUDE.md
 ```
 
+## Repositorio
+- GitHub **público**: https://github.com/Rodrigo6282/DeepPulse (rama `main`).
+- **No se publican** `hardware/`, el `.rar` ni `firmware/backup/` (lo excluye el `.gitignore` raíz). No añadirlos al repo.
+- Los commits usan el correo *noreply* de GitHub (configuración local del repo), nunca el correo personal.
+
 ## Convenciones
 - No borrar ni mover los archivos originales. Todo lo nuevo va en carpetas propias (`firmware/`, `docs/`, `android/`).
 - Al afirmar algo del hardware, citar la fuente (página del PDF o fila del BOM). Si algo no se ha verificado, decirlo.
