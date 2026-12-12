@@ -7,8 +7,8 @@
  * category) to an LED color and buzzer pattern, and plays it from its own task.
  *
  * App identifiers are the iOS bundle ID (from ANCS) or the Android package name
- * (from the companion app). Rules are hardcoded in phase 2; phase 3 (portal)
- * will make them editable and persist them in NVS. */
+ * (from the companion app). Colors/patterns are editable (portal, app) and
+ * persisted by settings.c. */
 
 /* Category IDs follow Apple ANCS. The Android companion app sends the same values. */
 enum {
@@ -30,6 +30,7 @@ typedef enum {
     NOTIFY_SRC_IOS = 0,
     NOTIFY_SRC_ANDROID,
     NOTIFY_SRC_CONSOLE,
+    NOTIFY_SRC_SLACK,     /* Slack direct (Socket Mode over WiFi) */
 } notify_src_t;
 
 typedef enum {
@@ -68,3 +69,5 @@ void notify_test_rule(const notify_rule_t *rule);
 /* Never returns NULL: falls back to the "other" rule. */
 const notify_rule_t *notify_match(const char *app_id, uint8_t category);
 const char *notify_src_str(notify_src_t src);
+/* While Slack direct is connected, Slack notifications from the phone are dropped (no double alert). */
+void notify_set_slack_direct(bool active);

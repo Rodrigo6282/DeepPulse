@@ -4,7 +4,8 @@
 #include <string.h>
 #include "pins.h"
 #include "led.h"
-#include "buzzer.h"
+#include "outputs.h"
+#include "config_api.h"
 #include "button.h"
 #include "battery.h"
 #include "charger.h"
@@ -50,12 +51,14 @@ static int cmd_info(int argc, char **argv)
     printf("DeepPulse firmware %s | HW DSD_DeepPulse_ESP v1.0 rev.A\n", DP_FW_VERSION);
     printf("Chip ESP32-C3 rev %d.%d, %d core(s) | ESP-IDF %s\n",
            chip.revision / 100, chip.revision % 100, chip.cores, esp_get_idf_version());
-    printf("Pins: LED R/G/B=IO%d/IO%d/IO%d (active LOW)  BTN_1=IO%d  BUZZER=IO%d\n",
-           PIN_LED_R, PIN_LED_G, PIN_LED_B, PIN_BTN_1, PIN_BUZZER);
+    printf("Pins: LED R/G/B=IO%d/IO%d/IO%d (active LOW)  BTN_1=IO%d  OUT J2=IO%d TP4=GPIO%d\n",
+           PIN_LED_R, PIN_LED_G, PIN_LED_B, PIN_BTN_1, PIN_OUT_J2, PIN_OUT_TP4);
     printf("      BAT_MON_EN=IO%d  BAT_MON=IO%d  CHG(STAT1)=IO%d  CHG_END(STAT2)=IO%d\n",
            PIN_BAT_MON_EN, PIN_BAT_MON, PIN_CHG_STAT1, PIN_CHG_STAT2);
-    printf("Uptime %lld s | last reset: %s\n", esp_timer_get_time() / 1000000, reset_reason_str());
-    printf("Buzzer mode: %s | Battery ADC: %s\n", buzzer_mode_str(buzzer_get_mode()),
+    printf("Uptime %lld s | last reset: %s | heap free %lu (min %lu) bytes\n", esp_timer_get_time() / 1000000,
+           reset_reason_str(), (unsigned long)esp_get_free_heap_size(), (unsigned long)esp_get_minimum_free_heap_size());
+    printf("Outputs: J2=%s TP4=%s | Battery ADC: %s\n", outputs_type_str(outputs_type(OUT_J2)),
+           outputs_type_str(outputs_type(OUT_TP4)),
            battery_adc_available() ? (battery_adc_calibrated() ? "OK (calibrated)" : "OK (uncalibrated)")
                                    : "NOT AVAILABLE (IO7 has no ADC on rev.A)");
     return 0;
@@ -133,51 +136,91 @@ static int cmd_btn(int argc, char **argv)
     return 0;
 }
 
-/* ---------------------------------------------------------------- buzzer */
+/* ---------------------------------------------------------------- outputs */
+static void pulse_outputs(bool buzzer, bool motor, int ms)
+{
+    outputs_alert(buzzer, motor);
+    vTaskDelay(pdMS_TO_TICKS(ms));
+    outputs_off();
+}
+
 static int cmd_buzz(int argc, char **argv)
 {
     int ms = (argc > 1) ? atoi(argv[1]) : 200;
-    int hz = (argc > 2) ? atoi(argv[2]) : BUZZER_DEFAULT_FREQ_HZ;
     if (ms <= 0 || ms > 5000) {
-        printf("ms must be 1..5000\n");
+        printf("usage: buzz [ms=200]   (1..5000, volume from settings: %u%%)\n", settings_get()->volume);
         return 1;
     }
-    printf("Buzz %d ms%s\n", ms, buzzer_get_mode() == BUZZER_MODE_PASSIVE ? "" : " (DC)");
-    if (buzzer_get_mode() == BUZZER_MODE_PASSIVE) {
-        printf("  at %d Hz\n", hz);
-    }
-    buzzer_beep(ms, hz);
+    printf("Buzzer outputs on for %d ms at %u%%\n", ms, settings_get()->volume);
+    pulse_outputs(true, false, ms);
     return 0;
 }
 
-static int cmd_buzzmode(int argc, char **argv)
+static int cmd_vib(int argc, char **argv)
 {
-    if (argc != 2 || (strcmp(argv[1], "active") && strcmp(argv[1], "passive"))) {
-        printf("usage: buzzmode active|passive   (current: %s)\n", buzzer_mode_str(buzzer_get_mode()));
+    int ms = (argc > 1) ? atoi(argv[1]) : 400;
+    if (ms <= 0 || ms > 5000) {
+        printf("usage: vib [ms=400]   (1..5000, intensity from settings: %u%%)\n", settings_get()->vib_intensity);
         return 1;
     }
-    return buzzer_set_mode(strcmp(argv[1], "passive") == 0 ? BUZZER_MODE_PASSIVE
-                                                           : BUZZER_MODE_ACTIVE) == ESP_OK ? 0 : 1;
+    printf("Motor outputs on for %d ms at %u%%\n", ms, settings_get()->vib_intensity);
+    pulse_outputs(false, true, ms);
+    return 0;
 }
 
-static int cmd_buzztest(int argc, char **argv)
+static int out_index(const char *s)
 {
-    if (buzzer_get_mode() == BUZZER_MODE_ACTIVE) {
-        printf("Active mode: 3 beeps of 150 ms\n");
-        for (int i = 0; i < 3; i++) {
-            buzzer_beep(150, 0);
-            vTaskDelay(pdMS_TO_TICKS(150));
-        }
+    if (!strcmp(s, "j2")) {
+        return OUT_J2;
+    }
+    if (!strcmp(s, "tp4")) {
+        return OUT_TP4;
+    }
+    return -1;
+}
+
+static int cmd_out(int argc, char **argv)
+{
+    settings_t *st = settings_get();
+    if (argc == 1) {
+        printf("J2 (IO%d): %s | TP4 (GPIO%d, needs rework): %s | volume %u%% | vibration %u%%\n",
+               PIN_OUT_J2, outputs_type_str(outputs_type(OUT_J2)), PIN_OUT_TP4,
+               outputs_type_str(outputs_type(OUT_TP4)), st->volume, st->vib_intensity);
+        printf("usage: out <j2|tp4> <none|buzzer|motor>  |  out test <j2|tp4> [pct=100] [ms=300]\n");
         return 0;
     }
-    printf("Passive mode: sweep 1000..5000 Hz in 250 Hz steps (300 ms each). "
-           "Note the loudest frequency (resonance).\n");
-    for (int hz = 1000; hz <= 5000; hz += 250) {
-        printf("  %d Hz\n", hz);
-        buzzer_beep(300, hz);
-        vTaskDelay(pdMS_TO_TICKS(100));
+    if (argc >= 3 && !strcmp(argv[1], "test")) {
+        int idx = out_index(argv[2]);
+        int pct = (argc > 3) ? atoi(argv[3]) : 100;
+        int ms = (argc > 4) ? atoi(argv[4]) : 300;
+        if (idx < 0 || pct < 0 || pct > 100 || ms <= 0 || ms > 5000) {
+            printf("usage: out test <j2|tp4> [pct 0..100] [ms 1..5000]\n");
+            return 1;
+        }
+        if (outputs_type(idx) == OUT_NONE) {
+            printf("%s is set to none; assign it first\n", argv[2]);
+            return 1;
+        }
+        outputs_raw(idx, (uint8_t)pct);
+        vTaskDelay(pdMS_TO_TICKS(ms));
+        outputs_raw(idx, 0);
+        return 0;
     }
-    return 0;
+    out_type_t t;
+    int idx = (argc == 3) ? out_index(argv[1]) : -1;
+    if (idx < 0 || !outputs_type_from_str(argv[2], &t)) {
+        printf("usage: out <j2|tp4> <none|buzzer|motor>\n");
+        return 1;
+    }
+    if (idx == OUT_J2) {
+        st->out_j2 = t;
+    } else {
+        st->out_tp4 = t;
+    }
+    outputs_configure(st->out_j2, st->out_tp4);
+    esp_err_t err = settings_save();
+    printf("%s = %s (%s)\n", argv[1], argv[2], err == ESP_OK ? "saved" : esp_err_to_name(err));
+    return err == ESP_OK ? 0 : 1;
 }
 
 /* ---------------------------------------------------------------- battery */
@@ -257,8 +300,9 @@ void app_selftest(void)
 {
     printf("\n=== DeepPulse rev.A self-test ===\n");
     led_sequence(300);
-    printf("  buzzer beep (%s)\n", buzzer_mode_str(buzzer_get_mode()));
-    buzzer_beep(100, BUZZER_DEFAULT_FREQ_HZ);
+    printf("  outputs: J2=%s TP4=%s, short pulse\n", outputs_type_str(outputs_type(OUT_J2)),
+           outputs_type_str(outputs_type(OUT_TP4)));
+    pulse_outputs(true, true, 100);
     printf("  button: %s\n", button_is_pressed() ? "PRESSED" : "released");
     printf("  ");
     print_charger();
@@ -355,13 +399,31 @@ static int cmd_portal(int argc, char **argv)
     bool t = settings_local_time(&hh, &mm);
     printf("Portal: %s | WiFi \"%s\" (%s) | http://%s\n", portal_active() ? "ON" : "off", portal_ssid(),
            strlen(st->ap_pass) < 8 ? "open" : "WPA2", PORTAL_AP_IP);
-    printf("Settings: brightness %u%%, sound %s, quiet %s %02u:00-%02u:00, tz %+d min, clock %s",
-           st->brightness, st->sound ? "on" : "off", st->quiet_en ? "on" : "off", st->quiet_start,
+    printf("Settings: brightness %u%%, sound %s (%u%%), vibration %s (%u%%), quiet %s %02u:00-%02u:00, tz %+d min, clock %s",
+           st->brightness, st->sound ? "on" : "off", st->volume, st->vibrate ? "on" : "off",
+           st->vib_intensity, st->quiet_en ? "on" : "off", st->quiet_start,
            st->quiet_end, st->tz_offset_min, t ? "" : "not set");
     if (t) {
         printf("%02d:%02d%s", hh, mm, settings_in_quiet_hours() ? " (quiet now)" : "");
     }
     printf("\nusage: portal [on|off]\n");
+    return 0;
+}
+
+/* ---------------------------------------------------------------- config API */
+static int cmd_api(int argc, char **argv)
+{
+    if (argc < 2 || argc > 3) {
+        printf("usage: api <cmd> [args]   e.g. api get | api set wifi_ssid=Casa&wifi_pass=secreto | api ota_check\n");
+        return 1;
+    }
+    char *resp = malloc(CONFIG_API_RESP_MAX);
+    if (!resp) {
+        return 1;
+    }
+    config_api_command(argv[1], argc == 3 ? argv[2] : "", resp, CONFIG_API_RESP_MAX);
+    printf("%s\n", resp);
+    free(resp);
     return 0;
 }
 
@@ -384,9 +446,9 @@ esp_err_t app_console_start(void)
         { .command = "led",      .help = "Set LED color: led <r> <g> <b> (0..255)",        .func = cmd_led },
         { .command = "ledtest",  .help = "Cycle red, green, blue, white and a fade",       .func = cmd_ledtest },
         { .command = "btn",      .help = "Monitor button events: btn [seconds=10]",        .func = cmd_btn },
-        { .command = "buzz",     .help = "Beep: buzz [ms=200] [hz=2700]",                  .func = cmd_buzz },
-        { .command = "buzzmode", .help = "Select buzzer type: buzzmode active|passive",    .func = cmd_buzzmode },
-        { .command = "buzztest", .help = "3 beeps (active) or frequency sweep (passive)",  .func = cmd_buzztest },
+        { .command = "buzz",     .help = "Pulse buzzer outputs: buzz [ms=200]",            .func = cmd_buzz },
+        { .command = "vib",      .help = "Pulse motor outputs: vib [ms=400]",              .func = cmd_vib },
+        { .command = "out",      .help = "Outputs: out | out <j2|tp4> <none|buzzer|motor> | out test", .func = cmd_out },
         { .command = "bat",      .help = "Read battery voltage (needs ADC pin)",           .func = cmd_bat },
         { .command = "baten",    .help = "Force battery divider: baten on|off",            .func = cmd_baten },
         { .command = "chg",      .help = "Read charger status (STAT1/STAT2)",              .func = cmd_chg },
@@ -396,6 +458,7 @@ esp_err_t app_console_start(void)
         { .command = "rules",    .help = "List notification rules (app -> color/pattern)", .func = cmd_rules },
         { .command = "notify",   .help = "Simulate a notification: notify <rule|app_id> [cat]", .func = cmd_notify },
         { .command = "portal",   .help = "Config portal status, or portal on|off",         .func = cmd_portal },
+        { .command = "api",      .help = "Config API (same as portal/app): api <cmd> [args]", .func = cmd_api },
     };
     for (size_t i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++) {
         err = esp_console_cmd_register(&cmds[i]);

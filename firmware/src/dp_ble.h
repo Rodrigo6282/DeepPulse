@@ -17,8 +17,11 @@ typedef enum {
     DP_PEER_UNKNOWN,       /* no ANCS and no companion data yet */
 } dp_peer_t;
 
-#define DP_FW_VERSION    "0.3.2"
-#define DP_PROTO_VERSION 1
+#include "version.h"        /* DP_FW_VERSION */
+#define DP_PROTO_VERSION 2      /* service version: v2 adds the Control/Response config channel */
+#define DP_NOTIFY_FRAME_VERSION 1 /* byte 0 of a notification frame (unchanged since v1) */
+#define DP_STR_(x) #x
+#define DP_STR(x) DP_STR_(x)
 
 esp_err_t dp_ble_init(void);
 dp_peer_t dp_ble_peer(void);

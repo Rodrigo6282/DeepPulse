@@ -1,4 +1,4 @@
-# DeepPulse — protocolo BLE (firmware 0.2.0, protocolo v1)
+# DeepPulse — protocolo BLE (firmware 0.4.0, protocolo v2)
 
 DeepPulse funciona como **periférico BLE** y solo admite **un teléfono a la vez**. Las notificaciones llegan solo desde el teléfono. Por privacidad, la placa nunca pide ni guarda el contenido de los mensajes: solo recibe qué app generó la notificación y de qué categoría es.
 
@@ -22,13 +22,19 @@ DeepPulse funciona como **periférico BLE** y solo admite **un teléfono a la ve
 3. Se ignoran las notificaciones *PreExisting* (las que ya estaban antes de conectar) y las *Silent*.
 4. Si no consigue el bundle ID, avisa igual usando solo la categoría.
 
-## Android: servicio DeepPulse (app compañera)
+## Servicio DeepPulse (app compañera, Android e iOS)
 Servicio `d5e00001-5d1c-4b6e-9f2a-3c7d8e0b1a42`
 
 | Característica | UUID | Propiedades | Contenido |
 |---|---|---|---|
 | Notify | `d5e00002-5d1c-4b6e-9f2a-3c7d8e0b1a42` | Write, Write Without Response, **requiere cifrado** | Trama v1 (ver abajo) |
-| Info | `d5e00003-5d1c-4b6e-9f2a-3c7d8e0b1a42` | Read | Texto ASCII, p. ej. `DeepPulse fw 0.2.0 proto 1 hw revA` |
+| Info | `d5e00003-5d1c-4b6e-9f2a-3c7d8e0b1a42` | Read | Texto ASCII, p. ej. `DeepPulse fw 0.4.0 proto 2 hw revA` |
+| Control | `d5e00004-5d1c-4b6e-9f2a-3c7d8e0b1a42` | Write, **requiere cifrado** | Petición de configuración `"<orden> <argumentos>"` (v2) |
+| Response | `d5e00005-5d1c-4b6e-9f2a-3c7d8e0b1a42` | Notify | Respuesta JSON troceada, termina en `\n` (v2) |
+
+Las órdenes de Control y el formato de las respuestas están en [`config_api.md`](config_api.md). La app tiene que suscribirse a Response (CCCD) antes de escribir en Control.
+
+Protocolo v2 = v1 + canal de configuración. La trama de notificación no cambia y sigue empezando por `0x01`. La versión del servicio se lee en Info (`proto 2`).
 
 ### Trama v1 (escritura en Notify)
 | Byte | Campo | Valores |
@@ -42,13 +48,13 @@ Ejemplo, un WhatsApp nuevo: `01 00 04 63 6F 6D 2E 77 68 61 74 73 61 70 70` (`com
 
 Errores ATT:
 - `0x0D` Invalid Attribute Value Length: la trama mide menos de 4 bytes o más de 103.
-- `0x06` Request Not Supported: versión de protocolo desconocida.
+- `0x06` Request Not Supported: versión de trama desconocida (el byte 0 no es `0x01`).
 - Error de cifrado o autenticación insuficiente: el enlace no está emparejado.
 
 La app debe negociar un MTU de 185 o más (la placa lo prefiere) para que los nombres de paquete largos quepan en una sola escritura.
 
-## Reglas (fase 2, fijas en el firmware)
-Para verlas: `rules` en la consola. Para probarlas sin teléfono: `notify <regla|app_id> [categoría]`.
+## Reglas
+El color, el patrón y el estado (activa o no) de cada regla se cambian desde el portal o la app. Los identificadores de app son fijos en el firmware. Para verlas: `rules` en la consola. Para probarlas sin teléfono: `notify <regla|app_id> [categoría]`. La tabla muestra los valores por defecto.
 
 | Regla | Coincide con | LED | Buzzer |
 |---|---|---|---|

@@ -1,7 +1,7 @@
 #include "notify.h"
 #include <string.h>
 #include "led.h"
-#include "buzzer.h"
+#include "outputs.h"
 #include "settings.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -41,6 +41,12 @@ typedef struct {
 } notify_item_t;
 
 static QueueHandle_t s_queue;
+static volatile bool s_slack_direct;
+
+void notify_set_slack_direct(bool active)
+{
+    s_slack_direct = active;
+}
 
 size_t notify_rule_count(void)
 {
@@ -81,6 +87,7 @@ const char *notify_src_str(notify_src_t src)
     switch (src) {
     case NOTIFY_SRC_IOS:     return "iOS";
     case NOTIFY_SRC_ANDROID: return "Android";
+    case NOTIFY_SRC_SLACK:   return "Slack";
     default:                 return "console";
     }
 }
@@ -105,7 +112,7 @@ const notify_rule_t *notify_match(const char *app_id, uint8_t category)
 }
 
 static void play(uint8_t r, uint8_t g, uint8_t b, uint8_t beeps, uint16_t on_ms, uint16_t gap_ms,
-                 uint8_t repeats, bool sound)
+                 uint8_t repeats, bool sound, bool vibrate)
 {
     const settings_t *st = settings_get();
     r = (uint16_t)r * st->brightness / 100;
@@ -114,13 +121,9 @@ static void play(uint8_t r, uint8_t g, uint8_t b, uint8_t beeps, uint16_t on_ms,
     for (int rep = 0; rep < repeats; rep++) {
         for (int i = 0; i < beeps; i++) {
             led_set_rgb(r, g, b);
-            if (sound) {
-                buzzer_on(0);
-            }
+            outputs_alert(sound, vibrate);
             vTaskDelay(pdMS_TO_TICKS(on_ms));
-            if (sound) {
-                buzzer_off();
-            }
+            outputs_off();
             led_off();
             vTaskDelay(pdMS_TO_TICKS(gap_ms));
         }
@@ -139,22 +142,28 @@ static void notify_task(void *arg)
         }
         if (it.kind == ITEM_STATUS) {
             switch (it.status) {
-            case NOTIFY_STATUS_CONNECTED:    play(0, 0, 255, 2, 80, 80, 1, false); break;
-            case NOTIFY_STATUS_DISCONNECTED: play(255, 0, 0, 1, 200, 50, 1, false); break;
-            case NOTIFY_STATUS_BONDED:       play(0, 0, 255, 1, 800, 50, 1, true); break;
-            case NOTIFY_STATUS_PORTAL_ON:    play(0, 255, 255, 3, 150, 150, 1, true); break;
-            case NOTIFY_STATUS_PORTAL_OFF:   play(0, 255, 255, 1, 800, 50, 1, false); break;
+            case NOTIFY_STATUS_CONNECTED:    play(0, 0, 255, 2, 80, 80, 1, false, false); break;
+            case NOTIFY_STATUS_DISCONNECTED: play(255, 0, 0, 1, 200, 50, 1, false, false); break;
+            case NOTIFY_STATUS_BONDED:       play(0, 0, 255, 1, 800, 50, 1, true, true); break;
+            case NOTIFY_STATUS_PORTAL_ON:    play(0, 255, 255, 3, 150, 150, 1, true, true); break;
+            case NOTIFY_STATUS_PORTAL_OFF:   play(0, 255, 255, 1, 800, 50, 1, false, false); break;
             }
             continue;
         }
         const notify_rule_t *rule = notify_match(it.app_id, it.category);
+        if (s_slack_direct && (it.src == NOTIFY_SRC_IOS || it.src == NOTIFY_SRC_ANDROID) &&
+            !strcmp(rule->key, "slack")) {
+            ESP_LOGI(TAG, "[%s] Slack notification ignored (Slack direct is connected)", notify_src_str(it.src));
+            continue;
+        }
         /* Tests from console/portal ignore quiet hours so the user can hear the pattern. */
         bool quiet = (it.src != NOTIFY_SRC_CONSOLE) && settings_in_quiet_hours();
         bool sound = settings_get()->sound && !quiet;
+        bool vibrate = settings_get()->vibrate && !quiet;
         ESP_LOGI(TAG, "[%s] app=%s cat=%u -> rule '%s'%s%s", notify_src_str(it.src), it.app_id,
                  it.category, rule->key, rule->enabled ? "" : " (disabled)", quiet ? " (quiet hours)" : "");
         if (rule->enabled) {
-            play(rule->r, rule->g, rule->b, rule->beeps, rule->beep_ms, rule->gap_ms, rule->repeats, sound);
+            play(rule->r, rule->g, rule->b, rule->beeps, rule->beep_ms, rule->gap_ms, rule->repeats, sound, vibrate);
         }
     }
 }

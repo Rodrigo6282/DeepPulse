@@ -1,0 +1,85 @@
+name: firmware
+
+# Builds the firmware on every push / pull request.
+# On a tag "vX.Y.Z" it also publishes a GitHub release with the two assets the
+# boards download for over-the-air updates (see firmware/src/ota.h):
+#   deeppulse-revA.bin   application image
+#   version.txt          "X.Y.Z"
+# The tag must match DP_FW_VERSION in firmware/include/version.h.
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: firmware
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('firmware/platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install --upgrade platformio esptool
+
+      - name: Read firmware version
+        id: ver
+        run: |
+          v=$(sed -n 's/^#define DP_FW_VERSION "\(.*\)"/\1/p' include/version.h)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Firmware version: $v"
+
+      - name: Check tag matches version.h
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          if [ "${GITHUB_REF_NAME#v}" != "${{ steps.ver.outputs.version }}" ]; then
+            echo "Tag $GITHUB_REF_NAME does not match DP_FW_VERSION ${{ steps.ver.outputs.version }}"
+            exit 1
+          fi
+
+      - name: Build
+        run: pio run -e deeppulse_revA
+
+      - name: Collect artifacts
+        run: |
+          mkdir -p ../dist
+          cp .pio/build/deeppulse_revA/firmware.bin ../dist/deeppulse-revA.bin
+          echo "${{ steps.ver.outputs.version }}" > ../dist/version.txt
+          # Full image for a blank board (bootloader + partitions + app), flash at 0x0
+          python -m esptool --chip esp32c3 merge-bin \
+            -o ../dist/deeppulse-revA-full.bin \
+            0x0 .pio/build/deeppulse_revA/bootloader.bin \
+            0x8000 .pio/build/deeppulse_revA/partitions.bin \
+            0xf000 .pio/build/deeppulse_revA/ota_data_initial.bin \
+            0x20000 .pio/build/deeppulse_revA/firmware.bin || echo "merge-bin skipped"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deeppulse-revA-${{ steps.ver.outputs.version }}
+          path: dist/*
+
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dist/deeppulse-revA.bin
+            dist/version.txt
+            dist/deeppulse-revA-full.bin
+          generate_release_notes: true
