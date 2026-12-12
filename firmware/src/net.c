@@ -172,11 +172,18 @@ void net_reconfigure(void)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
     bool want = sta_needed();
+    bool reconnect_now = false;
     if (want && s_want_sta && s_sta_state != NET_STA_OFF) {
-        /* Credentials may have changed: reconnect with the new ones. */
-        s_want_sta = true;
-        esp_wifi_disconnect();
+        /* Credentials may have changed: reconnect with the new ones. When
+         * connected, the disconnect event schedules the retry. When waiting
+         * out a backoff there is no such event: cancel the pending (possibly
+         * minutes-long) retry and connect right after the new config is set. */
         s_retry_ms = RETRY_MIN_MS;
+        if (s_sta_state != NET_STA_CONNECTED) {
+            xTimerStop(s_retry_timer, 0);
+            reconnect_now = true;
+        }
+        esp_wifi_disconnect();
     } else if (!want && s_want_sta) {
         s_want_sta = false;
         esp_wifi_disconnect();
@@ -184,6 +191,10 @@ void net_reconfigure(void)
         s_want_sta = want;
     }
     esp_err_t err = apply_mode();
+    if (err == ESP_OK && reconnect_now) {
+        s_sta_state = NET_STA_CONNECTING;
+        esp_wifi_connect();
+    }
     xSemaphoreGive(s_lock);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "wifi mode change failed: %s", esp_err_to_name(err));
