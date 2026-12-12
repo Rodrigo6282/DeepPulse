@@ -2,7 +2,7 @@ idf_component_register(
     SRCS
         "main.c"
         "led.c"
-        "buzzer.c"
+        "outputs.c"
         "button.c"
         "battery.c"
         "charger.c"
@@ -13,6 +13,11 @@ idf_component_register(
         "settings.c"
         "portal.c"
         "web_server.c"
+        "net.c"
+        "ota.c"
+        "slack.c"
+        "jsonq.c"
+        "config_api.c"
     INCLUDE_DIRS
         "."
         "../include"

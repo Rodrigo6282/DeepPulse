@@ -1,7 +1,12 @@
 #include "dp_ble.h"
+#include <stdlib.h>
 #include <string.h>
 #include "ancs.h"
 #include "notify.h"
+#include "config_api.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+#include "freertos/queue.h"
 #include "esp_log.h"
 #include "nimble/nimble_port.h"
 #include "nimble/nimble_port_freertos.h"
@@ -29,14 +34,22 @@ static const ble_uuid128_t UUID_ANCS_SOL = BLE_UUID128_INIT(
 static const ble_uuid128_t UUID_DP_SVC    = DP_UUID(0x01);
 static const ble_uuid128_t UUID_DP_NOTIFY = DP_UUID(0x02);
 static const ble_uuid128_t UUID_DP_INFO   = DP_UUID(0x03);
+static const ble_uuid128_t UUID_DP_CTRL   = DP_UUID(0x04);
+static const ble_uuid128_t UUID_DP_RESP   = DP_UUID(0x05);
 
 #define CHR_NOTIFY 1
 #define CHR_INFO   2
+#define CHR_CTRL   3
+#define CHR_RESP   4
+
+#define CTRL_REQ_MAX 512   /* longer requests: split "set" into several */
 
 static uint8_t s_own_addr_type;
 static volatile uint16_t s_conn = BLE_HS_CONN_HANDLE_NONE;
 static volatile dp_peer_t s_peer = DP_PEER_NONE;
 static volatile bool s_encrypted;
+static uint16_t s_resp_handle;
+static QueueHandle_t s_ctrl_q;   /* char* requests, freed by the worker */
 
 static void advertise(void);
 
@@ -46,7 +59,7 @@ static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *
     int which = (int)(intptr_t)arg;
 
     if (which == CHR_INFO && ctxt->op == BLE_GATT_ACCESS_OP_READ_CHR) {
-        static const char info[] = "DeepPulse fw " DP_FW_VERSION " proto 1 hw revA"; /* keep in sync with DP_PROTO_VERSION */
+        static const char info[] = "DeepPulse fw " DP_FW_VERSION " proto " DP_STR(DP_PROTO_VERSION) " hw revA";
         return os_mbuf_append(ctxt->om, info, sizeof(info) - 1) == 0 ? 0 : BLE_ATT_ERR_INSUFFICIENT_RES;
     }
 
@@ -57,8 +70,8 @@ static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *
         if (ble_hs_mbuf_to_flat(ctxt->om, buf, sizeof(buf) - 1, &len) != 0 || len < 4) {
             return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
         }
-        if (buf[0] != DP_PROTO_VERSION) {
-            ESP_LOGW(TAG, "unsupported protocol version %u", buf[0]);
+        if (buf[0] != DP_NOTIFY_FRAME_VERSION) {
+            ESP_LOGW(TAG, "unsupported notification frame version %u", buf[0]);
             return BLE_ATT_ERR_REQ_NOT_SUPPORTED;
         }
         buf[len] = '\0';
@@ -67,6 +80,27 @@ static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *
             notify_post((const char *)&buf[3], buf[2], NOTIFY_SRC_ANDROID);
         }
         return 0;
+    }
+    if (which == CHR_CTRL && ctxt->op == BLE_GATT_ACCESS_OP_WRITE_CHR) {
+        uint16_t len = OS_MBUF_PKTLEN(ctxt->om);
+        if (len == 0 || len > CTRL_REQ_MAX) {
+            return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
+        }
+        char *req = malloc(len + 1);
+        if (!req) {
+            return BLE_ATT_ERR_INSUFFICIENT_RES;
+        }
+        uint16_t got = 0;
+        ble_hs_mbuf_to_flat(ctxt->om, req, len, &got);
+        req[got] = '\0';
+        if (xQueueSend(s_ctrl_q, &req, 0) != pdTRUE) {
+            free(req);
+            return BLE_ATT_ERR_INSUFFICIENT_RES;   /* busy: the app retries */
+        }
+        return 0;
+    }
+    if (which == CHR_RESP) {
+        return BLE_ATT_ERR_READ_NOT_PERMITTED;   /* notify only */
     }
     return BLE_ATT_ERR_UNLIKELY;
 }
@@ -88,6 +122,21 @@ static const struct ble_gatt_svc_def s_svcs[] = {
                 .access_cb = dp_access,
                 .arg = (void *)CHR_INFO,
                 .flags = BLE_GATT_CHR_F_READ,
+            },
+            {
+                /* Config requests from the app: "<cmd> <args>" (see config_api.h). */
+                .uuid = &UUID_DP_CTRL.u,
+                .access_cb = dp_access,
+                .arg = (void *)CHR_CTRL,
+                .flags = BLE_GATT_CHR_F_WRITE | BLE_GATT_CHR_F_WRITE_ENC,
+            },
+            {
+                /* JSON responses, split into notifications, ending with '\n'. */
+                .uuid = &UUID_DP_RESP.u,
+                .access_cb = dp_access,
+                .arg = (void *)CHR_RESP,
+                .val_handle = &s_resp_handle,
+                .flags = BLE_GATT_CHR_F_NOTIFY,
             },
             { 0 },
         },
@@ -242,6 +291,52 @@ static void on_reset(int reason)
     ESP_LOGW(TAG, "host reset; reason=%d", reason);
 }
 
+/* ------------------------------------------------------------------ config channel */
+static void send_response(uint16_t conn, const char *data, size_t len)
+{
+    size_t chunk = ble_att_mtu(conn);
+    chunk = chunk > 3 ? chunk - 3 : 20;
+    for (size_t off = 0; off < len;) {
+        size_t n = len - off < chunk ? len - off : chunk;
+        int tries = 0, rc;
+        do {
+            struct os_mbuf *om = ble_hs_mbuf_from_flat(data + off, n);
+            rc = om ? ble_gatts_notify_custom(conn, s_resp_handle, om) : BLE_HS_ENOMEM;
+            if (rc == BLE_HS_ENOMEM) {
+                vTaskDelay(pdMS_TO_TICKS(20));   /* controller buffers full: wait */
+            }
+        } while (rc == BLE_HS_ENOMEM && ++tries < 100);
+        if (rc != 0) {
+            ESP_LOGW(TAG, "response notify failed: %d", rc);
+            return;
+        }
+        off += n;
+    }
+}
+
+static void ctrl_task(void *arg)
+{
+    char *resp = malloc(CONFIG_API_RESP_MAX + 1);
+    for (;;) {
+        char *req;
+        if (xQueueReceive(s_ctrl_q, &req, portMAX_DELAY) != pdTRUE) {
+            continue;
+        }
+        uint16_t conn = s_conn;
+        char *args = strchr(req, ' ');
+        if (args) {
+            *args++ = '\0';
+        }
+        size_t len = config_api_command(req, args ? args : "", resp, CONFIG_API_RESP_MAX);
+        memset(req, 0, strlen(req) + (args ? strlen(args) + 1 : 0));   /* may hold secrets */
+        free(req);
+        resp[len++] = '\n';   /* frame terminator for the app */
+        if (conn != BLE_HS_CONN_HANDLE_NONE && conn == s_conn) {
+            send_response(conn, resp, len);
+        }
+    }
+}
+
 static void host_task(void *param)
 {
     nimble_port_run();
@@ -250,6 +345,11 @@ static void host_task(void *param)
 
 esp_err_t dp_ble_init(void)
 {
+    s_ctrl_q = xQueueCreate(2, sizeof(char *));
+    /* config_api calls may scan WiFi or build the state JSON */
+    if (!s_ctrl_q || xTaskCreate(ctrl_task, "ble_ctrl", 4096, NULL, 3, NULL) != pdPASS) {
+        return ESP_ERR_NO_MEM;
+    }
     esp_err_t err = nimble_port_init();
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "nimble init failed: %s", esp_err_to_name(err));

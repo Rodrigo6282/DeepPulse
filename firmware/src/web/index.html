@@ -2,206 +2,271 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
 <title>DeepPulse</title>
 <style>
-:root{--bg:#f4f5f7;--card:#fff;--ink:#1c2230;--muted:#667085;--line:#e3e6ea;--accent:#0b6bcb;--ok:#18794e;--bad:#b42318}
-*{box-sizing:border-box}
-body{margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:84px}
-header{background:var(--ink);color:#fff;padding:16px 16px 14px}
-header h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.2px}
-header p{margin:4px 0 0;color:#c7cdd8;font-size:13px}
-main{max-width:640px;margin:0 auto;padding:12px}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:0 0 12px}
-h2{font-size:15px;margin:0 0 10px;font-weight:650}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+:root{--bg:#0b1020;--card:#141b2f;--card2:#1b2440;--line:#26304f;--txt:#e8ecf7;--mut:#8d97b5;--acc:#4f8cff;--acc2:#7c5cff;--ok:#2fd27a;--warn:#ffb020;--bad:#ff5470;--r:16px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0b1020 70%,rgba(11,16,32,0));padding:16px 16px 8px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 200deg,#4f8cff,#7c5cff,#ff4fd8,#4f8cff);display:grid;place-items:center;box-shadow:0 0 24px rgba(124,92,255,.45)}
+.logo i{width:14px;height:14px;border-radius:50%;background:#fff;animation:pulse 2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+.brand h1{font-size:20px;margin:0;letter-spacing:.3px}
+.brand small{color:var(--mut);display:block;font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mut)}
+.chip b{width:8px;height:8px;border-radius:50%;background:var(--mut)}
+.chip.ok b{background:var(--ok)}.chip.warn b{background:var(--warn)}.chip.bad b{background:var(--bad)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px}
+nav button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
+main{padding:4px 16px 120px;max-width:720px;margin:0 auto}
+section{display:none}section.on{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
+.card h2{font-size:16px;margin:0 0 4px}
+.card p.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .row:first-of-type{border-top:0}
-.muted{color:var(--muted);font-size:13px}
-.rule{border:1px solid var(--line);border-radius:10px;padding:10px;margin-top:10px}
-.rule-head{display:flex;align-items:center;gap:10px}
-.rule-head strong{flex:1}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.grid label{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:3px}
-input[type=number],input[type=password],input[type=text],select{width:100%;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font:inherit;background:#fff}
-input[type=color]{width:42px;height:32px;border:1px solid var(--line);border-radius:8px;padding:2px;background:#fff}
-input[type=range]{width:100%}
-button{font:inherit;border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;cursor:pointer}
-button.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
-button.danger{color:var(--bad);border-color:#f1c0bb}
-.switch{position:relative;width:44px;height:26px;flex:none}
-.switch input{opacity:0;width:0;height:0}
-.switch span{position:absolute;inset:0;background:#cfd4dc;border-radius:26px;transition:.15s}
-.switch span:before{content:"";position:absolute;width:20px;height:20px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.15s}
-.switch input:checked+span{background:var(--ok)}
-.switch input:checked+span:before{transform:translateX(18px)}
-.bar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 12px;display:flex;gap:10px;justify-content:center}
-.bar button{flex:1;max-width:300px;padding:11px}
-#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 14px;border-radius:8px;font-size:14px;display:none;max-width:90%}
-#toast.bad{background:var(--bad)}
-.hours{display:flex;gap:8px;align-items:center}
-.hours select{width:auto}
-@media (max-width:420px){.grid{grid-template-columns:repeat(2,1fr)}}
+.row label{color:var(--txt)}
+.row .sub{color:var(--mut);font-size:12px;display:block}
+input[type=text],input[type=password],select,input[type=number]{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:inherit;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
+input[type=number]{width:84px;text-align:center}
+select{width:auto}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.rng{display:flex;align-items:center;gap:10px;width:60%}
+.rng output{min-width:42px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+.sw{position:relative;width:48px;height:28px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:#33405f;border-radius:999px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--ok)}
+.sw input:checked+span:before{transform:translateX(20px)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
+.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt);font-weight:500}
+.btn.bad{background:var(--bad)}
+.btn:disabled{opacity:.5}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.rule{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card2)}
+.rule .top{display:flex;align-items:center;gap:12px}
+.rule .name{flex:1;font-weight:600}
+.rule .name small{display:block;color:var(--mut);font-weight:400;font-size:12px}
+.dot{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.15);position:relative;overflow:hidden;flex:none}
+.dot input{position:absolute;inset:-8px;width:60px;height:60px;border:0;padding:0;opacity:0;cursor:pointer}
+.rule .more{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.rule .more label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
+.rule .more input{width:100%}
+.rule.off{opacity:.55}
+.nets{margin-top:8px;display:none;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.nets div{padding:10px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;cursor:pointer}
+.nets div:first-child{border-top:0}.nets div:hover{background:var(--card2)}
+.bar{height:8px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.kv span:nth-child(odd){color:var(--mut)}
+.field{margin-top:10px}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
+.inline{display:flex;gap:8px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:#0b1020;padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;max-width:90%;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.show{transform:translateX(-50%) translateY(0)}#toast.err{background:var(--bad);color:#fff}
+a{color:var(--acc)}
 </style>
 </head>
 <body>
 <header>
-  <h1>DeepPulse</h1>
-  <p id="sub">Cargando…</p>
+  <div class="brand"><div class="logo"><i></i></div><div><h1>DeepPulse</h1><small id="fw">conectando…</small></div></div>
+  <div class="chips">
+    <span class="chip" id="c-ble"><b></b><span>Teléfono</span></span>
+    <span class="chip" id="c-wifi"><b></b><span>WiFi</span></span>
+    <span class="chip" id="c-slack"><b></b><span>Slack</span></span>
+    <span class="chip" id="c-chg"><b></b><span>Batería</span></span>
+    <span class="chip" id="c-time"><b></b><span>--:--</span></span>
+  </div>
 </header>
+<nav id="tabs">
+  <button data-t="apps" class="on">Apps</button>
+  <button data-t="out">Luz y aviso</button>
+  <button data-t="quiet">Silencio</button>
+  <button data-t="net">WiFi y Slack</button>
+  <button data-t="upd">Actualizar</button>
+  <button data-t="sys">Sistema</button>
+</nav>
 <main>
-  <section>
-    <h2>Notificaciones por app</h2>
-    <p class="muted">Color del LED y patrón de pitidos de cada app. «Probar» guarda los cambios y reproduce el aviso.</p>
-    <div id="rules"></div>
-  </section>
+<section id="t-apps" class="on">
+  <div class="card"><h2>Notificaciones por app</h2><p class="hint">Color y patrón de cada app. Toca el círculo para cambiar el color.</p><div id="rules"></div>
+  <div class="btns"><button class="btn" onclick="saveRules()">Guardar apps</button></div></div>
+</section>
 
-  <section>
-    <h2>General</h2>
-    <div class="row"><span>Brillo del LED <b id="bval"></b></span></div>
-    <input type="range" id="brightness" min="5" max="100" step="5">
-    <div class="row"><span>Sonido</span><label class="switch"><input type="checkbox" id="sound"><span></span></label></div>
-    <div class="row"><span>Horario de silencio<br><span class="muted">Solo LED, sin pitidos</span></span><label class="switch"><input type="checkbox" id="quiet_en"><span></span></label></div>
-    <div class="row hours"><span class="muted">De</span><select id="quiet_start"></select><span class="muted">a</span><select id="quiet_end"></select></div>
-    <p class="muted" id="clock"></p>
-  </section>
+<section id="t-out">
+  <div class="card"><h2>LED</h2>
+    <div class="row"><label>Brillo</label><div class="rng"><input type="range" id="brightness" min="5" max="100"><output></output></div></div>
+  </div>
+  <div class="card"><h2>Sonido y vibración</h2><p class="hint">El volumen y la intensidad se aplican a las salidas configuradas como buzzer o motor.</p>
+    <div class="row"><label>Sonido</label><label class="sw"><input type="checkbox" id="sound"><span></span></label></div>
+    <div class="row"><label>Volumen</label><div class="rng"><input type="range" id="volume" min="10" max="100"><output></output></div></div>
+    <div class="row"><label>Vibración</label><label class="sw"><input type="checkbox" id="vibrate"><span></span></label></div>
+    <div class="row"><label>Intensidad</label><div class="rng"><input type="range" id="vib" min="10" max="100"><output></output></div></div>
+  </div>
+  <div class="card"><h2>Salidas</h2><p class="hint">Qué hay conectado en cada salida. TP4 necesita el arreglo de hardware descrito en la documentación.</p>
+    <div class="row"><label>J2 <span class="sub">IO5, conector de la placa</span></label><select id="out_j2"><option value="buzzer">Buzzer</option><option value="motor">Motor</option><option value="none">Nada</option></select></div>
+    <div class="row"><label>TP4 <span class="sub">GPIO20, requiere transistor</span></label><select id="out_tp4"><option value="none">Nada</option><option value="buzzer">Buzzer</option><option value="motor">Motor</option></select></div>
+  </div>
+  <div class="btns"><button class="btn" onclick="saveOut()">Guardar</button><button class="btn sec" onclick="test('other')">Probar aviso</button></div>
+</section>
 
-  <section>
-    <h2>Teléfono</h2>
-    <div class="row"><span>Estado</span><span id="ble" class="muted"></span></div>
-    <div class="row"><span>Teléfonos emparejados</span><span id="bonds" class="muted"></span></div>
-    <div class="row"><span class="muted">Para cambiar de teléfono, olvida los emparejados y quita «DeepPulse» de la lista Bluetooth del teléfono.</span></div>
-    <button class="danger" id="forget">Olvidar teléfonos emparejados</button>
-  </section>
+<section id="t-quiet">
+  <div class="card"><h2>Horario de silencio</h2><p class="hint">Durante este horario solo se enciende la luz, sin sonido ni vibración.</p>
+    <div class="row"><label>Activado</label><label class="sw"><input type="checkbox" id="quiet_en"><span></span></label></div>
+    <div class="row"><label>Desde</label><select id="quiet_start"></select></div>
+    <div class="row"><label>Hasta</label><select id="quiet_end"></select></div>
+    <div class="btns"><button class="btn" onclick="saveQuiet()">Guardar</button><button class="btn sec" onclick="syncTime(true)">Poner la hora del teléfono</button></div>
+  </div>
+</section>
 
-  <section>
-    <h2>Red del portal</h2>
-    <div class="row"><span>Nombre</span><span id="ssid" class="muted"></span></div>
-    <label class="muted" for="ap_pass">Nueva contraseña (8 a 64 caracteres; vacío = sin cambios)</label>
-    <input type="password" id="ap_pass" autocomplete="new-password">
-    <div class="row"><span>Red abierta (sin contraseña)</span><label class="switch"><input type="checkbox" id="ap_open"><span></span></label></div>
-    <p class="muted">Los cambios de red se aplican la próxima vez que abras el portal.</p>
-  </section>
+<section id="t-net">
+  <div class="card"><h2>WiFi de casa</h2><p class="hint">Solo se usa para Slack directo y las actualizaciones automáticas.</p>
+    <div class="kv" style="margin-bottom:8px"><span>Estado</span><span id="wifi-st">—</span></div>
+    <div class="field"><label>Red</label><div class="inline"><input type="text" id="wifi_ssid" maxlength="32" autocomplete="off" placeholder="Nombre de la red"><button class="btn sec" onclick="scan()" id="b-scan">Buscar</button></div><div class="nets" id="nets"></div></div>
+    <div class="field"><label>Contraseña</label><input type="password" id="wifi_pass" maxlength="64" placeholder="Sin cambios" autocomplete="new-password"></div>
+    <div class="btns"><button class="btn" onclick="saveWifi()">Guardar WiFi</button><button class="btn sec" onclick="forgetWifi()">Olvidar red</button></div>
+  </div>
+  <div class="card"><h2>Slack directo</h2><p class="hint">Recibe los mensajes de Slack por WiFi aunque el teléfono no esté cerca. Necesita un token de app <b>xapp-…</b> (guía en docs/slack.md del repositorio).</p>
+    <div class="kv" style="margin-bottom:8px"><span>Estado</span><span id="slack-st">—</span></div>
+    <div class="row"><label>Activar</label><label class="sw"><input type="checkbox" id="slack_en"><span></span></label></div>
+    <div class="field"><label>Token de app</label><input type="password" id="slack_token" maxlength="160" placeholder="Sin cambios" autocomplete="off"></div>
+    <div class="btns"><button class="btn" onclick="saveSlack()">Guardar Slack</button></div>
+  </div>
+</section>
 
-  <section>
-    <h2>Sistema</h2>
-    <div class="row"><span>Firmware</span><span id="fw" class="muted"></span></div>
-    <div class="row"><span>Cargador</span><span id="charger" class="muted"></span></div>
-  </section>
+<section id="t-upd">
+  <div class="card"><h2>Actualizaciones</h2><p class="hint">La placa busca versiones nuevas en GitHub y se instalan solas cuando está conectada al USB.</p>
+    <div class="kv"><span>Versión instalada</span><span id="u-cur">—</span><span>Última versión</span><span id="u-last">—</span><span>Estado</span><span id="u-st">—</span></div>
+    <div class="bar" id="u-bar"><i></i></div>
+    <div class="row" style="margin-top:8px"><label>Actualizar automáticamente</label><label class="sw"><input type="checkbox" id="auto_update" onchange="send('set','auto_update='+(this.checked?1:0),'Guardado')"><span></span></label></div>
+    <div class="btns"><button class="btn sec" onclick="send('ota_check','','Buscando…')">Buscar ahora</button><button class="btn" id="b-inst" onclick="install()">Instalar</button></div>
+  </div>
+</section>
+
+<section id="t-sys">
+  <div class="card"><h2>Teléfono</h2>
+    <div class="kv"><span>Bluetooth</span><span id="s-ble">—</span><span>Emparejados</span><span id="s-bonds">—</span></div>
+    <div class="btns"><button class="btn bad" onclick="forget()">Olvidar teléfonos</button></div>
+  </div>
+  <div class="card"><h2>Red del portal</h2><p class="hint" id="ap-info">—</p>
+    <div class="field"><label>Nueva contraseña (8-64)</label><input type="password" id="ap_pass" maxlength="64" placeholder="Sin cambios" autocomplete="new-password"></div>
+    <div class="row"><label>Red abierta (sin contraseña)</label><label class="sw"><input type="checkbox" id="ap_open"><span></span></label></div>
+    <div class="btns"><button class="btn" onclick="saveAp()">Guardar</button></div>
+  </div>
+  <div class="card"><h2>Dispositivo</h2>
+    <div class="kv"><span>Firmware</span><span id="s-fw">—</span><span>Hardware</span><span>DSD_DeepPulse_ESP v1.0 rev.A</span><span>Cargador</span><span id="s-chg">—</span></div>
+    <div class="btns"><button class="btn sec" onclick="reboot()">Reiniciar</button><button class="btn sec" onclick="exitPortal()">Cerrar portal</button></div>
+  </div>
+</section>
 </main>
-
-<div class="bar">
-  <button id="exit">Salir</button>
-  <button class="primary" id="save">Guardar</button>
-</div>
 <div id="toast"></div>
-
 <script>
-const LABELS = {call:"Llamadas", whatsapp:"WhatsApp", slack:"Slack", discord:"Discord", messenger:"Messenger", other:"Otras apps"};
-const $ = id => document.getElementById(id);
-let state = null;
+const $=id=>document.getElementById(id);
+const NAMES={call:["Llamadas","Llamada entrante"],whatsapp:["WhatsApp",""],slack:["Slack",""],discord:["Discord",""],messenger:["Messenger",""],other:["Otras apps","Cualquier otra notificación"]};
+let S=null,rulesDrawn=false;
 
-function toast(msg, bad){
-  const t = $("toast"); t.textContent = msg; t.className = bad ? "bad" : ""; t.style.display = "block";
-  clearTimeout(t._h); t._h = setTimeout(() => t.style.display = "none", 2600);
-}
+function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="show"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className=err?"err":"",2600)}
+async function send(cmd,body,okMsg){
+  try{const r=await fetch("/api/"+cmd,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body||""});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"error");if(okMsg)toast(okMsg);setTimeout(load,400);return j}
+  catch(e){toast(e.message==="Failed to fetch"?"Sin conexión con la placa":e.message,true);return null}}
+const enc=o=>Object.entries(o).map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&");
+const b=v=>v?1:0;
 
-async function post(url, data){
-  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/x-www-form-urlencoded"},
-                              body:new URLSearchParams(data || {}).toString()});
-  let j = {}; try { j = await r.json(); } catch(e) {}
-  if (!r.ok || j.ok === false) throw new Error(j.error || ("Error " + r.status));
-  return j;
-}
+document.querySelectorAll("#tabs button").forEach(x=>x.onclick=()=>{
+  document.querySelectorAll("#tabs button").forEach(y=>y.classList.toggle("on",y===x));
+  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="t-"+x.dataset.t))});
+document.querySelectorAll("input[type=range]").forEach(r=>{const o=r.nextElementSibling;r.oninput=()=>o.textContent=r.value+"%"});
+for(const id of ["quiet_start","quiet_end"])for(let h=0;h<24;h++)$(id).add(new Option(String(h).padStart(2,"0")+":00",h));
 
-function hours(sel){
-  for (let h = 0; h < 24; h++) { const o = document.createElement("option"); o.value = h; o.textContent = String(h).padStart(2,"0") + ":00"; sel.appendChild(o); }
-}
+function chip(id,cls,text){const c=$(id);c.className="chip "+cls;c.lastElementChild.textContent=text}
+function setRange(id,v){$(id).value=v;$(id).nextElementSibling.textContent=v+"%"}
 
-function ruleCard(r){
-  const d = document.createElement("div"); d.className = "rule";
-  d.innerHTML =
-    `<div class="rule-head">
-       <input type="color" data-k="color" value="#${r.color}" aria-label="Color">
-       <strong>${LABELS[r.key] || r.key}</strong>
-       <button type="button" data-test>Probar</button>
-       <label class="switch"><input type="checkbox" data-k="en" ${r.en ? "checked" : ""}><span></span></label>
-     </div>
-     <div class="grid">
-       <label>Pitidos<input type="number" data-k="beeps" min="1" max="10" value="${r.beeps}"></label>
-       <label>Duración ms<input type="number" data-k="on" min="20" max="2000" step="10" value="${r.on}"></label>
-       <label>Pausa ms<input type="number" data-k="gap" min="20" max="2000" step="10" value="${r.gap}"></label>
-       <label>Repetir<input type="number" data-k="rep" min="1" max="5" value="${r.rep}"></label>
-     </div>`;
-  d.dataset.key = r.key;
-  d.querySelector("[data-test]").onclick = async () => {
-    try { await save(true); await post("/api/test", {rule:r.key}); toast("Probando " + (LABELS[r.key] || r.key)); }
-    catch(e){ toast(e.message, true); }
-  };
-  return d;
-}
+function drawRules(){
+  const box=$("rules");box.innerHTML="";
+  for(const r of S.rules){
+    const n=NAMES[r.key]||[r.key,""];
+    const d=document.createElement("div");d.className="rule"+(r.en?"":" off");d.dataset.key=r.key;
+    d.innerHTML=`<div class="top"><div class="dot" style="background:#${r.color}"><input type="color" value="#${r.color}"></div>
+      <div class="name">${n[0]}<small>${n[1]}</small></div>
+      <button class="btn sec" style="padding:7px 12px">Probar</button>
+      <label class="sw"><input type="checkbox" ${r.en?"checked":""}><span></span></label></div>
+      <div class="more"><div><label>Pitidos</label><input type="number" min="1" max="10" value="${r.beeps}" data-f="beeps"></div>
+      <div><label>Duración ms</label><input type="number" min="20" max="2000" step="10" value="${r.on}" data-f="on"></div>
+      <div><label>Pausa ms</label><input type="number" min="20" max="2000" step="10" value="${r.gap}" data-f="gap"></div>
+      <div><label>Repetir</label><input type="number" min="1" max="5" value="${r.rep}" data-f="rep"></div></div>`;
+    const col=d.querySelector("input[type=color]"),sw=d.querySelector(".sw input");
+    col.oninput=()=>d.querySelector(".dot").style.background=col.value;
+    sw.onchange=()=>d.classList.toggle("off",!sw.checked);
+    d.querySelector("button").onclick=async()=>{await send("set",ruleArgs(d));test(r.key)};
+    box.appendChild(d)}
+  rulesDrawn=true}
+function ruleArgs(d){const k=d.dataset.key,o={};
+  o[k+"_color"]=d.querySelector("input[type=color]").value.slice(1);o[k+"_en"]=b(d.querySelector(".sw input").checked);
+  d.querySelectorAll("[data-f]").forEach(i=>o[k+"_"+i.dataset.f]=i.value);return enc(o)}
+function saveRules(){send("set",[...document.querySelectorAll(".rule")].map(ruleArgs).join("&"),"Apps guardadas")}
+function test(k){send("test","rule="+k)}
 
-function render(s){
-  state = s;
-  $("sub").textContent = s.ssid + (s.time ? " · " + s.time : "");
-  const box = $("rules"); box.innerHTML = "";
-  s.rules.forEach(r => box.appendChild(ruleCard(r)));
-  $("brightness").value = s.brightness; $("bval").textContent = s.brightness + " %";
-  $("sound").checked = s.sound; $("quiet_en").checked = s.quiet_en;
-  $("quiet_start").value = s.quiet_start; $("quiet_end").value = s.quiet_end;
-  $("clock").textContent = s.time ? ("Hora de la placa: " + s.time + (s.quiet_now ? " (en silencio ahora)" : ""))
-                                  : "La placa aún no tiene hora: el horario de silencio no se aplica.";
-  $("ble").textContent = s.ble; $("bonds").textContent = s.bonds;
-  $("ssid").textContent = s.ssid; $("ap_open").checked = s.open;
-  $("fw").textContent = s.fw; $("charger").textContent = s.charger;
-}
+function fillForm(){
+  setRange("brightness",S.brightness);setRange("volume",S.volume);setRange("vib",S.vib);
+  $("sound").checked=S.sound;$("vibrate").checked=S.vibrate;$("out_j2").value=S.out_j2;$("out_tp4").value=S.out_tp4;
+  $("quiet_en").checked=S.quiet_en;$("quiet_start").value=S.quiet_start;$("quiet_end").value=S.quiet_end;
+  $("wifi_ssid").value=S.wifi.ssid;$("wifi_pass").placeholder=S.wifi.pass_set?"Sin cambios":"Sin contraseña";
+  $("slack_en").checked=S.slack.en;$("slack_token").placeholder=S.slack.token_set?"Guardado (sin cambios)":"xapp-…";
+  $("auto_update").checked=S.auto_update;$("ap_open").checked=S.ap_open;drawRules()}
 
-function collect(){
-  const data = {
-    brightness: $("brightness").value, sound: $("sound").checked ? 1 : 0,
-    quiet_en: $("quiet_en").checked ? 1 : 0, quiet_start: $("quiet_start").value, quiet_end: $("quiet_end").value,
-    ap_open: $("ap_open").checked ? 1 : 0
-  };
-  const pass = $("ap_pass").value;
-  if (pass && !$("ap_open").checked) data.ap_pass = pass;
-  document.querySelectorAll(".rule").forEach(d => {
-    const k = d.dataset.key, f = n => d.querySelector(`[data-k="${n}"]`);
-    data[k + "_en"] = f("en").checked ? 1 : 0;
-    data[k + "_color"] = f("color").value.replace("#", "");
-    ["beeps", "on", "gap", "rep"].forEach(n => data[k + "_" + n] = f(n).value);
-  });
-  return data;
-}
+const WIFI={off:"Apagado",connecting:"Conectando…",connected:"Conectado",failed:"No conecta (revisa la contraseña)"};
+const SLACK={off:"Apagado",connecting:"Conectando…",connected:"Conectado",auth_error:"Token no válido",error:"Error, reintentando"};
+const OTA={idle:"—",checking:"Buscando…",up_to_date:"Al día",available:"Hay una versión nueva",downloading:"Descargando…",rebooting:"Reiniciando…",error:"Error"};
+function status(){
+  $("fw").textContent="Firmware "+S.fw+" · "+S.ap_ssid;
+  const ble=S.ble.startsWith("iPhone")||S.ble.startsWith("Android");
+  chip("c-ble",ble?"ok":(S.bonds?"warn":""),ble?S.ble.split(" ")[0]:"Teléfono");
+  const w=S.wifi.state;chip("c-wifi",w==="connected"?"ok":w==="failed"?"bad":w==="connecting"?"warn":"",w==="connected"?"WiFi "+S.wifi.rssi+" dBm":"WiFi");
+  const s=S.slack.state;chip("c-slack",s==="connected"?"ok":s==="auth_error"||s==="error"?"bad":s==="connecting"?"warn":"","Slack");
+  chip("c-chg",S.charger==="CHARGING"?"warn":S.charger==="COMPLETE"?"ok":"",S.charger==="CHARGING"?"Cargando":S.charger==="COMPLETE"?"Cargada":"Batería");
+  chip("c-time",S.time?(S.quiet_now?"warn":"ok"):"bad",S.time?(S.time+(S.quiet_now?" silencio":"")):"Sin hora");
+  $("wifi-st").textContent=(WIFI[w]||w)+(S.wifi.ip?" · "+S.wifi.ip:"");
+  $("slack-st").textContent=(SLACK[s]||s)+(S.slack.error?" ("+S.slack.error+")":"");
+  const o=S.ota;$("u-cur").textContent=o.current;$("u-last").textContent=o.latest||"—";
+  $("u-st").textContent=(OTA[o.state]||o.state)+(o.error?" · "+o.error:"")+(o.state==="downloading"?" "+o.progress+"%":"");
+  $("u-bar").style.display=o.state==="downloading"?"block":"none";$("u-bar").firstElementChild.style.width=o.progress+"%";
+  $("s-ble").textContent=S.ble;$("s-bonds").textContent=S.bonds;$("s-fw").textContent=S.fw;$("s-chg").textContent=S.charger;
+  $("ap-info").textContent="Red \""+S.ap_ssid+"\" "+(S.ap_open?"abierta (sin contraseña)":"protegida con contraseña")+"."}
 
-async function save(quiet){
-  await post("/api/config", collect());
-  $("ap_pass").value = "";
-  if (!quiet) toast("Guardado");
-}
+async function load(){try{const r=await fetch("/api/state",{cache:"no-store"});S=await r.json();if(!rulesDrawn)fillForm();status()}catch(e){}}
 
-async function load(){
-  const r = await fetch("/api/state", {cache:"no-store"});
-  render(await r.json());
-}
+function saveOut(){send("set",enc({brightness:$("brightness").value,sound:b($("sound").checked),volume:$("volume").value,vibrate:b($("vibrate").checked),vib:$("vib").value,out_j2:$("out_j2").value,out_tp4:$("out_tp4").value}),"Guardado")}
+function saveQuiet(){send("set",enc({quiet_en:b($("quiet_en").checked),quiet_start:$("quiet_start").value,quiet_end:$("quiet_end").value}),"Horario guardado")}
+function saveWifi(){const o={wifi_ssid:$("wifi_ssid").value.trim()};if($("wifi_pass").value)o.wifi_pass=$("wifi_pass").value;
+  if(o.wifi_ssid&&!S.auto_update&&!$("slack_en").checked)toast("Guardado. Activa Slack o las actualizaciones para usarla");
+  send("set",enc(o),"WiFi guardado, conectando…").then(()=>$("wifi_pass").value="")}
+function forgetWifi(){if(confirm("¿Olvidar la red WiFi de casa?"))send("set","wifi_ssid=","Red olvidada")}
+function saveSlack(){const o={slack_en:b($("slack_en").checked)};const t=$("slack_token").value.trim();if(t)o.slack_token=t;
+  if(o.slack_en&&!S.wifi.ssid){toast("Primero configura el WiFi de casa",true);return}
+  send("set",enc(o),"Slack guardado").then(()=>$("slack_token").value="")}
+function saveAp(){const o={ap_open:b($("ap_open").checked)};if($("ap_pass").value)o.ap_pass=$("ap_pass").value;
+  send("set",enc(o),"Guardado. Se aplica al volver a abrir el portal").then(()=>$("ap_pass").value="")}
+async function scan(){$("b-scan").disabled=true;$("b-scan").textContent="…";const j=await send("scan","");$("b-scan").disabled=false;$("b-scan").textContent="Buscar";
+  if(!j)return;const box=$("nets");box.innerHTML="";box.style.display="block";
+  if(!j.networks.length)box.innerHTML="<div>No se encontraron redes</div>";
+  for(const n of j.networks){const d=document.createElement("div");d.innerHTML=`<span></span><span style="color:var(--mut)">${n.open?"abierta · ":""}${n.rssi} dBm</span>`;
+    d.firstChild.textContent=n.ssid;d.onclick=()=>{$("wifi_ssid").value=n.ssid;box.style.display="none";$("wifi_pass").focus()};box.appendChild(d)}}
+function install(){if(confirm("¿Instalar la última versión ahora? La placa se reiniciará."))send("ota_install","","Instalando…")}
+function forget(){if(confirm("Se borrarán los teléfonos emparejados. En el iPhone, olvida también DeepPulse en Ajustes > Bluetooth."))send("forget","","Teléfonos olvidados")}
+function reboot(){if(confirm("¿Reiniciar DeepPulse?"))send("reboot","","Reiniciando…")}
+function exitPortal(){send("portal_exit","","Portal cerrado. Ya puedes salir de esta red.")}
+function syncTime(manual){const n=new Date();send("time",enc({epoch:Math.floor(n.getTime()/1000),tz:-n.getTimezoneOffset()}),manual?"Hora actualizada":null)}
 
-hours($("quiet_start")); hours($("quiet_end"));
-$("brightness").oninput = e => $("bval").textContent = e.target.value + " %";
-$("save").onclick = async () => { try { await save(); await load(); } catch(e){ toast(e.message, true); } };
-$("forget").onclick = async () => {
-  if (!confirm("¿Olvidar todos los teléfonos emparejados?")) return;
-  try { await post("/api/forget"); toast("Teléfonos olvidados"); await load(); } catch(e){ toast(e.message, true); }
-};
-$("exit").onclick = async () => {
-  try { await post("/api/exit"); } catch(e) {}
-  document.body.innerHTML = '<main><section><h2>Portal cerrado</h2><p class="muted">Ya puedes desconectarte de la red DeepPulse. Para volver, mantén pulsado el botón 3 segundos.</p></section></main>';
-};
-
-(async () => {
-  try {
-    /* The board has no clock of its own: give it the phone's time for quiet hours. */
-    await post("/api/time", {epoch: Math.floor(Date.now() / 1000), tz: -new Date().getTimezoneOffset()});
-  } catch(e) {}
-  try { await load(); } catch(e) { toast("No se pudo leer el estado", true); }
-})();
+load().then(()=>syncTime(false));setInterval(load,3000);
 </script>
 </body>
 </html>

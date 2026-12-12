@@ -29,7 +29,7 @@
  *   7      IO8    CHG_END      MCP73833 STAT2, open drain, R19 10k pull-up  (strapping)
  *   8      IO9    BOOT         TP6 only                                    (strapping)
  *  10      IO10   CHG          MCP73833 STAT1, open drain, R20 10k pull-up
- *  11      RXD    DEBUG_RX     TP4 (GPIO20)
+ *  11      RXD    DEBUG_RX     TP4 (GPIO20) — optional 2nd alert output (rework)
  *  12      TXD    DEBUG_TX     TP5 (GPIO21)
  *  13      IO18   USB_N        USB D-
  *  14      IO19   USB_P        USB D+
@@ -57,10 +57,14 @@
 #define PIN_BTN_1           GPIO_NUM_4
 #define BTN_ACTIVE_LEVEL    0           /* external pull-up, pressed = LOW */
 
-/* Buzzer / haptic output (connector J2, low-side NMOS Q2, flyback D2).
- * Net is called HAPTIC in the schematic; product uses it for a buzzer. */
-#define PIN_BUZZER          GPIO_NUM_5
-#define BUZZER_ACTIVE_LEVEL 1
+/* Alert outputs (buzzer and/or vibration motor), PWM driven, active HIGH.
+ *  - J2: net HAPTIC, low-side NMOS Q2 with flyback D2 (on the board).
+ *  - TP4: net DEBUG_RX (GPIO20). Unused by firmware (console is on native USB);
+ *    rev.A REWORK needed: external low-side NMOS + flyback diode + gate pull-down.
+ * What is connected to each one is a setting (none / buzzer / motor). */
+#define PIN_OUT_J2          GPIO_NUM_5
+#define PIN_OUT_TP4         GPIO_NUM_20
+#define OUT_ACTIVE_LEVEL    1
 
 /* Battery monitor */
 #define PIN_BAT_MON_EN      GPIO_NUM_6
@@ -78,6 +82,5 @@
 /* Boot / debug (documentation only, not driven by firmware) */
 #define PIN_BOOT            GPIO_NUM_9
 #define PIN_DEBUG_TX        GPIO_NUM_21
-#define PIN_DEBUG_RX        GPIO_NUM_20
 #define PIN_USB_N           GPIO_NUM_18
 #define PIN_USB_P           GPIO_NUM_19

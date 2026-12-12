@@ -15,9 +15,24 @@ CONFIG_BT_NIMBLE_NVS_PERSIST=y
 CONFIG_BT_NIMBLE_MAX_CONNECTIONS=1
 CONFIG_BT_NIMBLE_EXT_ADV=n
 
-# Custom partition table (3 MB app)
+# Custom partition table: two OTA slots + coredump (see partitions.csv)
 CONFIG_PARTITION_TABLE_CUSTOM=y
 CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# OTA: a new image must confirm itself after boot, otherwise the bootloader
+# rolls back to the previous one on the next reset.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+CONFIG_ESP_HTTPS_OTA_DECRYPT_CB=n
+
+# HTTPS (GitHub releases, Slack): Mozilla CA bundle
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE_DEFAULT_FULL=y
+# GitHub release redirects carry very long URLs/headers
+CONFIG_ESP_HTTP_CLIENT_ENABLE_HTTPS=y
+
+# Crash dumps saved to the coredump partition for later analysis
+CONFIG_ESP_COREDUMP_ENABLE_TO_FLASH=y
+CONFIG_ESP_COREDUMP_DATA_FORMAT_ELF=y
 
 # Portal web server: phones send long headers in captive-portal probes
 CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
@@ -26,3 +41,22 @@ CONFIG_LWIP_MAX_SOCKETS=16
 
 CONFIG_LOG_DEFAULT_LEVEL_INFO=y
 CONFIG_FREERTOS_HZ=1000
+
+# TLS memory: BLE + WiFi + HTTPS (OTA, Slack websocket) share ~320 KB of RAM.
+# Allocate TLS buffers only while needed and keep the output buffer small.
+CONFIG_MBEDTLS_DYNAMIC_BUFFER=y
+CONFIG_MBEDTLS_DYNAMIC_FREE_CONFIG_DATA=y
+CONFIG_MBEDTLS_SSL_OUT_CONTENT_LEN=4096
+
+# WiFi + BLE at the same time (software coexistence on the ESP32-C3)
+CONFIG_ESP_COEX_SW_COEXIST_ENABLE=y
+
+# RAM: on the ESP32-C3 IRAM and DRAM share the same 400 KB, so the WiFi/lwIP
+# "IRAM optimisations" cost heap. Fewer WiFi buffers are plenty for this device.
+CONFIG_ESP_WIFI_IRAM_OPT=n
+CONFIG_ESP_WIFI_RX_IRAM_OPT=n
+CONFIG_LWIP_IRAM_OPTIMIZATION=n
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=6
+CONFIG_ESP_WIFI_DYNAMIC_RX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_DYNAMIC_TX_BUFFER_NUM=16
+CONFIG_ESP_WIFI_RX_BA_WIN=6

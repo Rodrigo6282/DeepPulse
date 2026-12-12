@@ -98,3 +98,16 @@
 6. ESD en USB.
 7. Buzzer alimentado desde VBAT.
 8. Actualizar el BOM.
+
+## Salidas de aviso en el firmware 0.4.0 (buzzer y motor)
+El firmware maneja dos salidas, y cada una se configura como `buzzer`, `motor` o `none`. Las dos van con PWM a 20 kHz: el ciclo de trabajo fija el volumen o la intensidad de vibración.
+
+- **J2 (IO5, HAPTIC):** ya está en la placa. Q2 NTE4153N en lado bajo, con D2 1N4148WS como diodo de libre circulación (pág. 1 del esquemático). Sirve tanto para un buzzer **activo** como para un motor de vibración pequeño.
+  - Con motor, la corriente pico tiene que quedar por debajo de los 150 mA de D2. **[verificar]** la del motor elegido.
+  - Un buzzer **pasivo** no suena a 20 kHz: haría falta generar el tono a su frecuencia de resonancia, cosa que este firmware no hace.
+- **TP4 (GPIO20, DEBUG_RX):** segunda salida, solo con una modificación (*rework*) en rev.A, porque el pin no tiene driver en la placa. Montaje propuesto, **sin probar**:
+  1. TP4 → resistencia de 1 kΩ → puerta de un NMOS de nivel lógico (p. ej. AO3400A o 2N7002 para cargas de menos de 200 mA). Resistencia de 100 kΩ de puerta a GND.
+  2. Carga entre la alimentación y el drenador. Para un motor, un diodo Schottky (p. ej. 1N5819) en antiparalelo con la carga.
+  3. Alimentar la carga desde VBAT mejor que desde VDD, para no meter ruido en el riel del MCU (ver B2).
+  4. Al usar GPIO20 se pierde DEBUG_RX. La consola sigue disponible por USB.
+- Para la próxima revisión, poner en la placa un segundo driver igual al de J2 y llevar el motor a VBAT.

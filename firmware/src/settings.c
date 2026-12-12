@@ -8,14 +8,14 @@
 
 static const char *TAG = "settings";
 
-#define NVS_NS        "dp_cfg"
-#define GLOB_VERSION  1
-#define RULE_VERSION  1
+#define NVS_NS          "dp_cfg"
+#define RULE_VERSION    1
 #define DEFAULT_AP_PASS "deeppulse"
 
-/* Stored layouts: keep a version byte first so formats can evolve. */
+/* Stored layouts: version byte first so formats can evolve. Never reorder fields
+ * of a released version; add a new version and migrate instead. */
 typedef struct {
-    uint8_t version;
+    uint8_t version;            /* 1 */
     uint8_t brightness;
     uint8_t sound;
     uint8_t quiet_en;
@@ -23,7 +23,30 @@ typedef struct {
     uint8_t quiet_end;
     int16_t tz_offset_min;
     char ap_pass[SETTINGS_AP_PASS_MAX + 1];
-} glob_blob_t;
+} glob_v1_t;
+
+typedef struct {
+    uint8_t version;            /* 2 */
+    uint8_t brightness;
+    uint8_t sound;
+    uint8_t volume;
+    uint8_t vibrate;
+    uint8_t vib_intensity;
+    uint8_t out_j2;
+    uint8_t out_tp4;
+    uint8_t quiet_en;
+    uint8_t quiet_start;
+    uint8_t quiet_end;
+    uint8_t auto_update;
+    uint8_t slack_en;
+    int16_t tz_offset_min;
+    char ap_pass[SETTINGS_AP_PASS_MAX + 1];
+} glob_v2_t;
+
+typedef struct {
+    char ssid[SETTINGS_WIFI_SSID_MAX + 1];
+    char pass[SETTINGS_WIFI_PASS_MAX + 1];
+} wifi_blob_t;
 
 typedef struct {
     uint8_t version;
@@ -34,11 +57,18 @@ typedef struct {
 static settings_t s_settings = {
     .brightness = 100,
     .sound = true,
+    .volume = 100,
+    .vibrate = true,
+    .vib_intensity = 80,
+    .out_j2 = OUT_BUZZER,       /* rev.A dev board: buzzer on J2 */
+    .out_tp4 = OUT_NONE,
     .quiet_en = false,
     .quiet_start = 22,
     .quiet_end = 7,
     .tz_offset_min = 0,
     .ap_pass = DEFAULT_AP_PASS,
+    .auto_update = true,
+    .slack_en = false,
 };
 
 settings_t *settings_get(void)
@@ -49,6 +79,54 @@ settings_t *settings_get(void)
 static void rule_key(char *out, size_t n, const char *key)
 {
     snprintf(out, n, "r_%s", key);  /* NVS keys: max 15 chars */
+}
+
+static uint8_t clamp_pct(uint8_t v, uint8_t lo)
+{
+    return v < lo ? lo : (v > 100 ? 100 : v);
+}
+
+static out_type_t valid_out(uint8_t v)
+{
+    return v <= OUT_MOTOR ? (out_type_t)v : OUT_NONE;
+}
+
+static void load_glob(nvs_handle_t h)
+{
+    union { glob_v1_t v1; glob_v2_t v2; } b;
+    size_t len = sizeof(b);
+    if (nvs_get_blob(h, "glob", &b, &len) != ESP_OK || len < 1) {
+        return;
+    }
+    if (b.v2.version == 2 && len == sizeof(glob_v2_t)) {
+        glob_v2_t *g = &b.v2;
+        s_settings.brightness = clamp_pct(g->brightness, 5);
+        s_settings.sound = g->sound;
+        s_settings.volume = clamp_pct(g->volume, 10);
+        s_settings.vibrate = g->vibrate;
+        s_settings.vib_intensity = clamp_pct(g->vib_intensity, 10);
+        s_settings.out_j2 = valid_out(g->out_j2);
+        s_settings.out_tp4 = valid_out(g->out_tp4);
+        s_settings.quiet_en = g->quiet_en;
+        s_settings.quiet_start = g->quiet_start % 24;
+        s_settings.quiet_end = g->quiet_end % 24;
+        s_settings.auto_update = g->auto_update;
+        s_settings.slack_en = g->slack_en;
+        s_settings.tz_offset_min = g->tz_offset_min;
+        g->ap_pass[SETTINGS_AP_PASS_MAX] = '\0';
+        strlcpy(s_settings.ap_pass, g->ap_pass, sizeof(s_settings.ap_pass));
+    } else if (b.v1.version == 1 && len == sizeof(glob_v1_t)) {
+        glob_v1_t *g = &b.v1;
+        s_settings.brightness = clamp_pct(g->brightness, 5);
+        s_settings.sound = g->sound;
+        s_settings.quiet_en = g->quiet_en;
+        s_settings.quiet_start = g->quiet_start % 24;
+        s_settings.quiet_end = g->quiet_end % 24;
+        s_settings.tz_offset_min = g->tz_offset_min;
+        g->ap_pass[SETTINGS_AP_PASS_MAX] = '\0';
+        strlcpy(s_settings.ap_pass, g->ap_pass, sizeof(s_settings.ap_pass));
+        ESP_LOGI(TAG, "migrated settings v1 -> v2");
+    }
 }
 
 esp_err_t settings_init(void)
@@ -62,18 +140,19 @@ esp_err_t settings_init(void)
     if (err != ESP_OK) {
         return err;
     }
+    load_glob(h);
 
-    glob_blob_t g;
-    size_t len = sizeof(g);
-    if (nvs_get_blob(h, "glob", &g, &len) == ESP_OK && len == sizeof(g) && g.version == GLOB_VERSION) {
-        s_settings.brightness = g.brightness;
-        s_settings.sound = g.sound;
-        s_settings.quiet_en = g.quiet_en;
-        s_settings.quiet_start = g.quiet_start;
-        s_settings.quiet_end = g.quiet_end;
-        s_settings.tz_offset_min = g.tz_offset_min;
-        g.ap_pass[SETTINGS_AP_PASS_MAX] = '\0';
-        strlcpy(s_settings.ap_pass, g.ap_pass, sizeof(s_settings.ap_pass));
+    wifi_blob_t w;
+    size_t len = sizeof(w);
+    if (nvs_get_blob(h, "wifi", &w, &len) == ESP_OK && len == sizeof(w)) {
+        w.ssid[SETTINGS_WIFI_SSID_MAX] = '\0';
+        w.pass[SETTINGS_WIFI_PASS_MAX] = '\0';
+        strlcpy(s_settings.wifi_ssid, w.ssid, sizeof(s_settings.wifi_ssid));
+        strlcpy(s_settings.wifi_pass, w.pass, sizeof(s_settings.wifi_pass));
+    }
+    len = sizeof(s_settings.slack_token);
+    if (nvs_get_str(h, "slack", s_settings.slack_token, &len) != ESP_OK) {
+        s_settings.slack_token[0] = '\0';
     }
 
     for (size_t i = 0; i < notify_rule_count(); i++) {
@@ -105,17 +184,34 @@ esp_err_t settings_save(void)
     if (err != ESP_OK) {
         return err;
     }
-    glob_blob_t g = {
-        .version = GLOB_VERSION,
+    glob_v2_t g = {
+        .version = 2,
         .brightness = s_settings.brightness,
         .sound = s_settings.sound,
+        .volume = s_settings.volume,
+        .vibrate = s_settings.vibrate,
+        .vib_intensity = s_settings.vib_intensity,
+        .out_j2 = s_settings.out_j2,
+        .out_tp4 = s_settings.out_tp4,
         .quiet_en = s_settings.quiet_en,
         .quiet_start = s_settings.quiet_start,
         .quiet_end = s_settings.quiet_end,
+        .auto_update = s_settings.auto_update,
+        .slack_en = s_settings.slack_en,
         .tz_offset_min = s_settings.tz_offset_min,
     };
     strlcpy(g.ap_pass, s_settings.ap_pass, sizeof(g.ap_pass));
     err = nvs_set_blob(h, "glob", &g, sizeof(g));
+
+    if (err == ESP_OK) {
+        wifi_blob_t w = { 0 };
+        strlcpy(w.ssid, s_settings.wifi_ssid, sizeof(w.ssid));
+        strlcpy(w.pass, s_settings.wifi_pass, sizeof(w.pass));
+        err = nvs_set_blob(h, "wifi", &w, sizeof(w));
+    }
+    if (err == ESP_OK) {
+        err = nvs_set_str(h, "slack", s_settings.slack_token);
+    }
 
     for (size_t i = 0; err == ESP_OK && i < notify_rule_count(); i++) {
         const notify_rule_t *r = notify_rule_get(i);
@@ -151,6 +247,11 @@ esp_err_t settings_reset(void)
     }
     nvs_close(h);
     return err;
+}
+
+bool settings_wifi_configured(void)
+{
+    return s_settings.wifi_ssid[0] != '\0';
 }
 
 bool settings_time_valid(void)
