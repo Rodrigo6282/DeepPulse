@@ -40,10 +40,17 @@
  * 9,19-39  GND
  * ------------------------------------------------------------------------- */
 
-/* RGB LED (off-board, connector J5, common anode) */
-#define PIN_LED_R           GPIO_NUM_1
-#define PIN_LED_G           GPIO_NUM_0
-#define PIN_LED_B           GPIO_NUM_3
+/* RGB LED (off-board, connector J5, common anode)
+ *
+ * Green and blue are SWAPPED with respect to the net names. The schematic routes
+ * net LED_G (IO0) to J5.2 and net LED_B (IO3) to J5.4, but on the assembled unit
+ * driving IO0 lights the blue die (pure green notifications showed blue,
+ * observed by the user on 2026-12-09/12). The LED wired to J5 has a different
+ * pin order than the schematic assumes (see the "B R G" silkscreen next to J5).
+ * Fix for rev.B: align the J5 pinout with the LED used. */
+#define PIN_LED_R           GPIO_NUM_1  /* net LED_R */
+#define PIN_LED_G           GPIO_NUM_3  /* net LED_B -> green die */
+#define PIN_LED_B           GPIO_NUM_0  /* net LED_G -> blue die */
 #define LED_ACTIVE_LEVEL    0           /* sink current: LOW = on */
 
 /* Button (off-board, connector J6) */

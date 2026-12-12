@@ -17,7 +17,7 @@ typedef enum {
     DP_PEER_UNKNOWN,       /* no ANCS and no companion data yet */
 } dp_peer_t;
 
-#define DP_FW_VERSION    "0.3.1"
+#define DP_FW_VERSION    "0.3.2"
 #define DP_PROTO_VERSION 1
 
 esp_err_t dp_ble_init(void);
