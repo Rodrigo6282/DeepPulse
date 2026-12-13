@@ -10,6 +10,9 @@ DeepPulse es un dispositivo pequeño que avisa de las notificaciones del teléfo
 - **Configuración:** la placa crea su propia red WiFi con un portal web. Se abre manteniendo el botón 3 s. Ver [docs/portal.md](docs/portal.md).
 - **Privacidad:** la placa solo recibe qué app generó la notificación y su categoría, nunca el contenido de los mensajes.
 
+## Instalar el firmware sin programar
+Abre **https://rodrigo6282.github.io/DeepPulse/** en Chrome o Edge, conecta la placa por USB y pulsa **Instalar DeepPulse**. La página ([installer/](installer/), con [ESP Web Tools](https://esphome.github.io/esp-web-tools/)) instala la última versión publicada y se actualiza con cada release.
+
 ## Hardware
 Placa DSD_DeepPulse_ESP v1.0 rev.A:
 - ESP32-C3-WROOM-02-H4

@@ -6,12 +6,15 @@ name: firmware
 #   deeppulse-revA.bin   application image
 #   version.txt          "X.Y.Z"
 # The tag must match DP_FW_VERSION in firmware/include/version.h.
+# On a tag (or a manual run) it also deploys the web installer (installer/) with
+# that firmware to GitHub Pages: https://rodrigo6282.github.io/DeepPulse/
 
 on:
   push:
     branches: [main]
     tags: ["v*"]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -69,6 +72,43 @@ jobs:
             0xf000 .pio/build/deeppulse_revA/ota_data_initial.bin \
             0x20000 .pio/build/deeppulse_revA/firmware.bin || echo "merge-bin skipped"
 
+      - name: Assemble web installer
+        run: |
+          site=../site
+          mkdir -p $site/firmware
+          cp ../installer/index.html $site/
+          b=.pio/build/deeppulse_revA
+          cp $b/bootloader.bin $b/partitions.bin $b/ota_data_initial.bin $site/firmware/
+          cp $b/firmware.bin $site/firmware/deeppulse-revA.bin
+          # Offsets must match firmware/partitions.csv (ota_0 at 0x20000).
+          # Flashing parts (not the merged image) keeps nvs (pairings, settings)
+          # unless the user ticks "erase" in the installer.
+          cat > $site/manifest.json <<EOF
+          {
+            "name": "DeepPulse",
+            "version": "${{ steps.ver.outputs.version }}",
+            "new_install_prompt_erase": true,
+            "builds": [
+              {
+                "chipFamily": "ESP32-C3",
+                "parts": [
+                  { "path": "firmware/bootloader.bin", "offset": 0 },
+                  { "path": "firmware/partitions.bin", "offset": 32768 },
+                  { "path": "firmware/ota_data_initial.bin", "offset": 61440 },
+                  { "path": "firmware/deeppulse-revA.bin", "offset": 131072 }
+                ]
+              }
+            ]
+          }
+          EOF
+          python -m json.tool $site/manifest.json > /dev/null
+
+      - name: Upload web installer
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
       - uses: actions/upload-artifact@v7
         with:
           name: deeppulse-revA-${{ steps.ver.outputs.version }}
@@ -83,3 +123,17 @@ jobs:
             dist/version.txt
             dist/deeppulse-revA-full.bin
           generate_release_notes: true
+
+  installer:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

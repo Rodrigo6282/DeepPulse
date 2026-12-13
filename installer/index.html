@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#060a17">
+<title>Instalar DeepPulse</title>
+<script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+<style>
+:root{--bg:#060a17;--card:#111a33;--hi:#172243;--st:rgba(255,255,255,.1);--txt:#eff3ff;--mut:#8e99bc;--acc:#5b8cff;--acc2:#a56bff;--ok:#38db98;--warn:#ffb648;--grad:linear-gradient(135deg,#5b8cff,#a56bff)}
+*{box-sizing:border-box}
+html,body{margin:0;color:var(--txt);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(120% 60% at 30% -10%,#1a2a66 0,#0d1533 30%,var(--bg) 70%) fixed,var(--bg);min-height:100vh}
+main{max-width:640px;margin:0 auto;padding:40px 20px 60px}
+.logo{width:72px;height:72px;border-radius:22px;background:conic-gradient(from 200deg,#5b8cff,#a56bff,#ff4fd8,#5b8cff);display:grid;place-items:center;box-shadow:0 0 40px rgba(124,92,255,.5);margin-bottom:22px}
+.logo i{width:24px;height:24px;border-radius:50%;background:#fff;animation:p 2s infinite}
+@keyframes p{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 18px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+h1{font-size:34px;font-weight:800;letter-spacing:-.8px;margin:0 0 6px}
+.lead{color:var(--mut);font-size:17px;margin:0 0 28px}
+.card{background:var(--card);border:1px solid var(--st);border-radius:24px;padding:22px;margin-bottom:16px}
+.hero{background:linear-gradient(135deg,rgba(91,140,255,.28),rgba(165,107,255,.16) 55%,var(--card));text-align:center;padding:30px 22px}
+.ver{display:inline-block;padding:5px 12px;border-radius:99px;background:rgba(56,219,152,.15);color:var(--ok);font-weight:700;font-size:14px;margin-bottom:18px}
+.btn{border:0;border-radius:18px;height:60px;padding:0 34px;font:inherit;font-weight:800;font-size:18px;color:#fff;background:var(--grad);cursor:pointer;box-shadow:0 10px 30px rgba(91,140,255,.35)}
+.btn:hover{filter:brightness(1.1)}
+.note{color:var(--mut);font-size:14px;margin-top:14px}
+.warn{background:rgba(255,182,72,.12);color:var(--warn);border-radius:16px;padding:14px 16px;font-weight:600}
+h2{font-size:20px;margin:0 0 14px}
+ol{list-style:none;padding:0;margin:0;counter-reset:s}
+ol li{counter-increment:s;display:flex;gap:14px;margin-bottom:16px}
+ol li:before{content:counter(s);width:32px;height:32px;border-radius:50%;background:var(--grad);display:grid;place-items:center;font-weight:800;flex:none}
+ol li div{padding-top:3px}
+b{color:#fff}
+details{border-top:1px solid var(--st);padding:14px 0}details:first-of-type{border-top:0;padding-top:0}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);margin:10px 0 0}
+code{background:var(--hi);padding:2px 6px;border-radius:6px;font-size:14px}
+a{color:var(--acc)}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:30px}
+</style>
+</head>
+<body>
+<main>
+  <div class="logo"><i></i></div>
+  <h1>Instalar DeepPulse</h1>
+  <p class="lead">Instala o recupera el programa de tu DeepPulse desde el navegador. No hay que descargar nada.</p>
+
+  <div class="card hero">
+    <div class="ver" id="ver">Última versión</div><br>
+    <esp-web-install-button manifest="manifest.json">
+      <button slot="activate" class="btn">Instalar DeepPulse</button>
+      <div slot="unsupported" class="warn">Este navegador no puede instalarlo. Abre esta página en <b>Google Chrome</b> o <b>Microsoft Edge</b> en un ordenador.</div>
+      <div slot="not-allowed" class="warn">Abre esta página desde su dirección https:// para poder instalar.</div>
+    </esp-web-install-button>
+    <div class="note">Funciona en Chrome y Edge para Windows, Mac, Linux y Chromebook.</div>
+  </div>
+
+  <div class="card">
+    <h2>Cómo se hace</h2>
+    <ol>
+      <li><div>Conecta el DeepPulse al ordenador con un <b>cable USB-C de datos</b> (algunos cables solo cargan).</div></li>
+      <li><div>Pulsa <b>Instalar DeepPulse</b>.</div></li>
+      <li><div>En la ventana que aparece, elige el dispositivo <b>USB JTAG/serial debug unit</b> y pulsa <b>Conectar</b>.</div></li>
+      <li><div>Pulsa <b>Instalar</b>. Si te ofrece <b>borrar el dispositivo</b>, déjalo sin marcar para conservar tus ajustes y teléfonos emparejados, o márcalo si es la primera vez o algo falla.</div></li>
+      <li><div>Espera a que termine (unos 2 minutos) sin desconectar el cable. El LED hará rojo, verde, azul y blanco al arrancar.</div></li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h2>¿Y después?</h2>
+    <ol>
+      <li><div><b>iPhone:</b> en Ajustes › Bluetooth, toca <b>DeepPulse</b> y acepta el emparejamiento y las notificaciones.</div></li>
+      <li><div><b>Android:</b> abre la app DeepPulse, conéctate y activa el reenvío de notificaciones.</div></li>
+      <li><div>Para configurarlo sin app, mantén pulsado el botón <b>3 segundos</b> y conéctate a la red WiFi <code>DeepPulse-…</code>.</div></li>
+    </ol>
+    <p class="note" style="margin:0">Una vez instalado, DeepPulse se actualiza solo por WiFi. Esta página solo hace falta para la primera instalación o para recuperarlo.</p>
+  </div>
+
+  <div class="card">
+    <h2>Si algo no va</h2>
+    <details><summary>No aparece ningún dispositivo en la lista</summary>
+      <p>Prueba con otro cable (tiene que ser de datos) y otro puerto USB. En Windows 10 y 11 no hace falta instalar controladores.</p></details>
+    <details><summary>Dice que no puede conectar o se queda esperando</summary>
+      <p>Desconecta y vuelve a conectar el cable y repite. Si sigue igual, pon la placa en modo de descarga: une el punto <b>TP6</b> (BOOT) a <b>GND</b> mientras conectas el cable, y suéltalo.</p></details>
+    <details><summary>Ha terminado pero el LED no se enciende</summary>
+      <p>Desconecta y vuelve a conectar el cable. Si sigue sin funcionar, repite la instalación marcando <b>borrar el dispositivo</b>.</p></details>
+  </div>
+
+  <footer>DeepPulse · DeepSea Developments · <a href="https://github.com/Rodrigo6282/DeepPulse">Código en GitHub</a></footer>
+</main>
+<script>
+fetch("manifest.json").then(r=>r.json()).then(m=>{document.getElementById("ver").textContent="Versión "+m.version}).catch(()=>{});
+</script>
+</body>
+</html>

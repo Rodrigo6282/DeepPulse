@@ -12,6 +12,7 @@ Responder siempre en español. El código y los comentarios técnicos van en ing
 - **Portal de configuración en la placa:** SoftAP + portal cautivo; se abre manteniendo el botón 3 s. Guía: `docs/portal.md`.
 - **App móvil (Flutter, iOS + Android):** configuración por BLE (canal Control/Response, protocolo v2) y, en Android, reenvío de notificaciones. Carpeta `app/`.
 - **Configuración:** misma API para el portal, la app y la consola (`config_api.c`, `docs/config_api.md`). Se guarda en NVS.
+- **Instalador web** (`installer/`, ESP Web Tools): https://rodrigo6282.github.io/DeepPulse/ — el workflow lo despliega en GitHub Pages con cada etiqueta (o a mano con *Run workflow*). Flashea por partes (bootloader, particiones, otadata, app en 0x20000) para conservar `nvs` salvo que se marque *borrar*.
 - **OTA automática** desde GitHub Releases con reversión (`docs/ota.md`). Se publica con una etiqueta `vX.Y.Z` (workflow `.github/workflows/firmware.yml`).
 - **Fases:**
   1. Bring-up ✅ (probado en placa el 2026-12-09)
@@ -76,7 +77,8 @@ DeepPulse/
 │   ├── components/dns_server/   DNS cautivo copiado del ejemplo de ESP-IDF (Unlicense/CC0)
 │   ├── partitions.csv           dos slots OTA de 1,875 MB + coredump; nvs en 0x9000
 ├── app/                              app Flutter (iOS + Android)
-├── .github/workflows/firmware.yml    compila; con etiqueta vX.Y.Z publica el release para OTA
+├── installer/                        instalador web (ESP Web Tools) para GitHub Pages
+├── .github/workflows/firmware.yml    compila; con etiqueta vX.Y.Z publica el release para OTA y el instalador web
 ├── docs/                             hardware, bring-up, protocolo BLE, API, portal, Slack, OTA
 └── CLAUDE.md
 ```
