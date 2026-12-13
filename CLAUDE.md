@@ -12,7 +12,7 @@ Responder siempre en español. El código y los comentarios técnicos van en ing
 - **Portal de configuración en la placa:** SoftAP + portal cautivo; se abre manteniendo el botón 3 s. Guía: `docs/portal.md`.
 - **App móvil (Flutter, iOS + Android):** configuración por BLE (canal Control/Response, protocolo v2) y, en Android, reenvío de notificaciones. Carpeta `app/`.
 - **Configuración:** misma API para el portal, la app y la consola (`config_api.c`, `docs/config_api.md`). Se guarda en NVS.
-- **Instalador web** (`installer/`, ESP Web Tools): https://rodrigo6282.github.io/DeepPulse/ — el workflow lo despliega en GitHub Pages con cada etiqueta (o a mano con *Run workflow*). Flashea por partes (bootloader, particiones, otadata, app en 0x20000) para conservar `nvs` salvo que se marque *borrar*.
+- **Instalador web** (`installer/`, ESP Web Tools): https://rodrigo6282.github.io/DeepPulse/ — el workflow lo despliega en GitHub Pages con cada etiqueta (o a mano con *Run workflow*). Flashea por partes (bootloader, particiones, otadata, app en 0x20000) para conservar `nvs` salvo que se marque *borrar*. Probado por el usuario el 2026-12-13: instaló la 0.4.3 en una segunda placa desde la página.
 - **OTA automática** desde GitHub Releases con reversión (`docs/ota.md`). Se publica con una etiqueta `vX.Y.Z` (workflow `.github/workflows/firmware.yml`).
 - **Fases:**
   1. Bring-up ✅ (probado en placa el 2026-12-09)
