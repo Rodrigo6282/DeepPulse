@@ -132,7 +132,8 @@ static esp_err_t open_connection(char *url, size_t url_n)
             }
             ESP_LOGW(TAG, "connections.open failed: %s", s_error);
             err = (!strcmp(s_error, "invalid_auth") || !strcmp(s_error, "not_authed") ||
-                   !strcmp(s_error, "not_allowed_token_type") || !strcmp(s_error, "account_inactive"))
+                   !strcmp(s_error, "not_allowed_token_type") || !strcmp(s_error, "account_inactive") ||
+                   !strcmp(s_error, "missing_scope"))
                       ? ESP_ERR_INVALID_ARG : ESP_FAIL;
         }
     } else {

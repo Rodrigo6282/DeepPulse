@@ -42,6 +42,7 @@ El firmware solo lee del evento su tipo, el usuario que lo envía, si viene de u
 | Estado | Causa probable |
 |---|---|
 | `Token no válido` (`invalid_auth`, `not_allowed_token_type`) | El token no es el de nivel de app (`xapp-`) o se revocó. Genera otro en *Basic Information → App-Level Tokens*. |
+| `Token no válido` (`missing_scope`) | Es un token `xapp-`, pero le falta el permiso `connections:write`. En *Basic Information → App-Level Tokens*, genera otro token con ese permiso. |
 | Conectado, pero no llega ningún aviso | Faltan las suscripciones de usuario (paso 4) o no se reinstaló la app tras añadirlas. |
 | `Error, reintentando` | No hay internet, o Slack no responde. La placa reintenta sola, esperando de 5 s a 5 min. |
 | WiFi `No conecta` | La contraseña es incorrecta o la red es de 5 GHz. |
