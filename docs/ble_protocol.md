@@ -1,6 +1,6 @@
 # DeepPulse — protocolo BLE (firmware 0.4.0, protocolo v2)
 
-DeepPulse funciona como **periférico BLE** y solo admite **un teléfono a la vez**. Las notificaciones llegan solo desde el teléfono. Por privacidad, la placa nunca pide ni guarda el contenido de los mensajes: solo recibe qué app generó la notificación y de qué categoría es.
+DeepPulse funciona como **periférico BLE** y admite **hasta dos teléfonos a la vez** (normalmente un iPhone por ANCS y un Android con la app; la sesión ANCS es del primer iPhone que se conecta). Las notificaciones llegan solo desde el teléfono. Por privacidad, la placa nunca pide ni guarda el contenido de los mensajes: solo recibe qué app generó la notificación y de qué categoría es.
 
 ## Anuncio
 | Campo | Valor |

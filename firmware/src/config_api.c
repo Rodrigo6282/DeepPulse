@@ -111,7 +111,7 @@ static size_t state_json(char *buf, size_t cap)
 #define OUT(...) n += snprintf(buf + n, n < cap ? cap - n : 0, __VA_ARGS__)
     OUT("{\"ok\":true,\"fw\":\"%s\",\"hw\":\"revA\",\"ap_ssid\":\"%s\",\"portal\":%s,\"ble\":\"%s\",\"bonds\":%d,"
         "\"charger\":\"%s\",",
-        DP_FW_VERSION, portal_ssid(), portal_active() ? "true" : "false", dp_ble_peer_str(dp_ble_peer()),
+        DP_FW_VERSION, portal_ssid(), portal_active() ? "true" : "false", dp_ble_peers_str(),
         dp_ble_bond_count(), charger_state_str(charger_get_state(NULL, NULL)));
     OUT("\"time\":%s%s%s,\"quiet_now\":%s,", now[0] ? "\"" : "", now[0] ? now : "null", now[0] ? "\"" : "",
         settings_in_quiet_hours() ? "true" : "false");

@@ -325,7 +325,7 @@ static int cmd_selftest(int argc, char **argv)
 static int cmd_ble(int argc, char **argv)
 {
     printf("BLE: %s | encrypted: %s | stored bonds: %d | fw %s\n",
-           dp_ble_peer_str(dp_ble_peer()), dp_ble_encrypted() ? "yes" : "no",
+           dp_ble_peers_str(), dp_ble_encrypted() ? "yes" : "no",
            dp_ble_bond_count(), DP_FW_VERSION);
     return 0;
 }
