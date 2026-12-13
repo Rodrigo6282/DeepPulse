@@ -680,7 +680,12 @@ class _ForwarderCardState extends State<_ForwarderCard> with WidgetsBindingObser
     final a = await AndroidForwarder.hasAccess();
     final t = await AndroidForwarder.target();
     final c = await AndroidForwarder.forwardedCount();
-    if (mounted) setState(() => (_access, _target, _count) = (a, t, c));
+    if (!mounted) return;
+    setState(() {
+      _access = a;
+      _target = t;
+      _count = c;
+    });
   }
 
   @override
