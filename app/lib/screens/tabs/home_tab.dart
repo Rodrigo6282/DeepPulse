@@ -61,7 +61,7 @@ class HomeTab extends StatelessWidget {
                 Text(
                   quiet
                       ? 'Solo luz hasta las ${twoDigits(c.intOf('quiet_end'))}:00'
-                      : '${on.length} de ${c.rules.length} apps avisan · ${chargerText(c.s['charger'])}',
+                      : '${on.length} de ${c.rules.length} apps avisan',
                   style: const TextStyle(color: DpColors.muted, fontSize: 14),
                 ),
               ]),
@@ -106,6 +106,9 @@ class HomeTab extends StatelessWidget {
           ]),
         ]),
       ),
+
+      const SizedBox(height: 12),
+      _ChargerCard(charger: c.s['charger']),
 
       // ------------------------------------------------------------- status
       const Padding(
@@ -173,6 +176,31 @@ class HomeTab extends StatelessWidget {
         ]),
       ),
     ]);
+  }
+}
+
+class _ChargerCard extends StatelessWidget {
+  const _ChargerCard({required this.charger});
+  final Object? charger;
+
+  @override
+  Widget build(BuildContext context) {
+    final i = chargerInfo(charger);
+    return DpCard(
+      child: Row(children: [
+        IconBadge(i.icon, color: i.status.color == DpColors.muted ? DpColors.muted : i.status.color),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(i.title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700)),
+            const SizedBox(height: 2),
+            Text(i.detail, style: const TextStyle(color: DpColors.muted, fontSize: 13)),
+          ]),
+        ),
+        const SizedBox(width: 8),
+        StatusPill(i.status.label, color: i.status.color),
+      ]),
+    );
   }
 }
 
