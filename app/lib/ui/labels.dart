@@ -98,10 +98,28 @@ StatusText otaStatus(Map<String, dynamic> o, {required bool auto}) => switch (o[
       _ => StatusText(auto ? 'Automáticas' : 'Manuales', DpColors.muted),
     };
 
-String chargerText(Object? c) => switch (c) {
-      'CHARGING' => 'Cargando por USB',
-      'COMPLETE' => 'Batería cargada',
-      _ => 'Con batería',
+/// Charger state as read from the MCP73833 STAT pins. Rev.A cannot measure
+/// the battery voltage (BAT_MON is on IO7, which has no ADC), so there is no
+/// percentage. Without PG, "no USB" and "charger fault" read the same.
+({IconData icon, String title, String detail, StatusText status}) chargerInfo(Object? c) => switch (c) {
+      'CHARGING' => (
+          icon: Icons.battery_charging_full_rounded,
+          title: 'Batería',
+          detail: 'Cargando por USB',
+          status: const StatusText('Cargando', DpColors.accent),
+        ),
+      'COMPLETE' => (
+          icon: Icons.battery_full_rounded,
+          title: 'Batería',
+          detail: 'Carga completa, puedes desconectar el USB',
+          status: const StatusText('Llena', DpColors.ok),
+        ),
+      _ => (
+          icon: Icons.battery_std_rounded,
+          title: 'Batería',
+          detail: 'Funcionando con batería (esta placa no mide el %)',
+          status: const StatusText('Sin USB', DpColors.muted),
+        ),
     };
 
 String otaErrorText(String e) => switch (e) {
