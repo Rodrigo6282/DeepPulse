@@ -32,7 +32,7 @@ static bool s_sntp_started;
 static bool sta_needed(void)
 {
     const settings_t *st = settings_get();
-    return settings_wifi_configured() && (st->slack_en || st->auto_update);
+    return st->wifi_en && settings_wifi_configured() && (st->slack_en || st->auto_update);
 }
 
 static void start_sntp(void)
@@ -200,8 +200,9 @@ void net_reconfigure(void)
         ESP_LOGE(TAG, "wifi mode change failed: %s", esp_err_to_name(err));
     }
     if (!want) {
-        ESP_LOGI(TAG, "home WiFi %s", settings_wifi_configured() ? "not needed (Slack and updates off)"
-                                                                  : "not configured");
+        ESP_LOGI(TAG, "home WiFi %s", !settings_get()->wifi_en          ? "turned off by the user"
+                                       : settings_wifi_configured() ? "not needed (Slack and updates off)"
+                                                                    : "not configured");
     }
 }
 

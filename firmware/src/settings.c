@@ -69,6 +69,7 @@ static settings_t s_settings = {
     .ap_pass = DEFAULT_AP_PASS,
     .auto_update = true,
     .slack_en = false,
+    .wifi_en = true,
 };
 
 settings_t *settings_get(void)
@@ -141,6 +142,10 @@ esp_err_t settings_init(void)
         return err;
     }
     load_glob(h);
+    uint8_t wifi_en;
+    if (nvs_get_u8(h, "wifi_en", &wifi_en) == ESP_OK) {
+        s_settings.wifi_en = wifi_en != 0;
+    }
 
     wifi_blob_t w;
     size_t len = sizeof(w);
@@ -211,6 +216,9 @@ esp_err_t settings_save(void)
     }
     if (err == ESP_OK) {
         err = nvs_set_str(h, "slack", s_settings.slack_token);
+    }
+    if (err == ESP_OK) {
+        err = nvs_set_u8(h, "wifi_en", s_settings.wifi_en);
     }
 
     for (size_t i = 0; err == ESP_OK && i < notify_rule_count(); i++) {

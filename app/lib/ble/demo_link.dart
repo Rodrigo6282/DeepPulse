@@ -29,7 +29,7 @@ class DemoLink implements DpLink {
       'quiet_end': 7,
       'tz': DateTime.now().timeZoneOffset.inMinutes,
       'ap_open': false,
-      'wifi': {'ssid': 'Casa', 'pass_set': true, 'state': 'connected', 'ip': '192.168.1.23', 'rssi': -58},
+      'wifi': {'en': true, 'ssid': 'Casa', 'pass_set': true, 'state': 'connected', 'ip': '192.168.1.23', 'rssi': -58},
       'slack': {'en': true, 'token_set': true, 'state': 'connected', 'error': ''},
       'auto_update': true,
       'ota': {'state': 'available', 'current': '0.4.2', 'latest': '0.4.3', 'progress': 0, 'error': ''},
@@ -101,6 +101,7 @@ class DemoLink implements DpLink {
       switch (k) {
         case 'wifi_ssid':
           _state['wifi'] = {
+            'en': (_state['wifi'] as Map)['en'],
             'ssid': '$v',
             'pass_set': values['wifi_pass'] != null && '${values['wifi_pass']}'.isNotEmpty,
             'state': '$v'.isEmpty ? 'off' : 'connected',
@@ -109,6 +110,16 @@ class DemoLink implements DpLink {
           };
         case 'wifi_pass':
           break;
+        case 'wifi_en':
+          final on = v == 1 || v == true;
+          final w = _state['wifi'] as Map;
+          final has = (w['ssid'] as String).isNotEmpty;
+          w['en'] = on;
+          w['state'] = on && has ? 'connected' : 'off';
+          w['ip'] = on && has ? '192.168.1.23' : '';
+          w['rssi'] = on && has ? -58 : 0;
+          final sl = _state['slack'] as Map;
+          sl['state'] = on && sl['en'] == true && sl['token_set'] == true ? 'connected' : 'off';
         case 'slack_token':
           (_state['slack'] as Map)['token_set'] = '$v'.isNotEmpty;
         case 'slack_en':

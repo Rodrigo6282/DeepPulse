@@ -83,6 +83,8 @@ class DeviceController extends ChangeNotifier {
         rule[f] = f == 'en' ? e.value == 1 : f == 'color' ? '${e.value}' : e.value;
       } else if (e.key == 'slack_en') {
         (s['slack'] as Map)['en'] = e.value == 1;
+      } else if (e.key == 'wifi_en') {
+        (s['wifi'] as Map)['en'] = e.value == 1;
       } else if (s.containsKey(e.key)) {
         final old = s[e.key];
         s[e.key] = old is bool ? e.value == 1 : e.value;
