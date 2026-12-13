@@ -15,6 +15,9 @@ class NetworkTab extends StatelessWidget {
     final w = c.wifi;
     final ws = wifiStatus(w);
     final hasWifi = (w['ssid'] as String).isNotEmpty;
+    // Firmware 0.4.2 and older have no WiFi switch ('en' missing).
+    final canSwitch = w.containsKey('en');
+    final wifiOn = w['en'] != false;
     final sl = c.slack;
     final ss = slackStatus(sl);
     return TabScroll(children: [
@@ -24,6 +27,19 @@ class NetworkTab extends StatelessWidget {
       // -------------------------------------------------------------- WiFi
       DpCard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (canSwitch) ...[
+            SwitchRow(
+              icon: wifiOn ? Icons.wifi_rounded : Icons.wifi_off_rounded,
+              title: 'WiFi',
+              subtitle: wifiOn
+                  ? 'Apágalo para que la batería dure más'
+                  : 'Apagado para ahorrar batería. Sin Slack directo ni actualizaciones',
+              value: wifiOn,
+              color: DpColors.ok,
+              onChanged: (v) => c.set({'wifi_en': v ? 1 : 0}, ok: v ? 'WiFi encendido' : 'WiFi apagado'),
+            ),
+            const Divider(height: 28),
+          ],
           Row(children: [
             IconBadge(Icons.wifi_rounded, color: hasWifi ? ws.color : DpColors.muted, size: 48),
             const SizedBox(width: 14),
@@ -92,6 +108,10 @@ class NetworkTab extends StatelessWidget {
             onChanged: (v) {
               if (v && !hasWifi) {
                 c.onMessage('Primero configura el WiFi de casa');
+                return;
+              }
+              if (v && !wifiOn) {
+                c.onMessage('Primero enciende el WiFi');
                 return;
               }
               if (v && sl['token_set'] != true) {

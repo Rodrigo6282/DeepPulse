@@ -41,6 +41,7 @@ En BLE se atiende una petición cada vez. Si la placa está ocupada, la escritur
 | `wifi_pass` | vacía u 8–64 caracteres | Solo cambia si se envía. Vacía significa red abierta. |
 | `auto_update` | 0/1 | Actualizaciones automáticas (activadas por defecto) |
 | `slack_en` | 0/1 | Slack directo (desactivado por defecto) |
+| `wifi_en` | 0/1 | WiFi de casa permitido (activado por defecto). Con 0 la radio WiFi queda apagada aunque Slack o las actualizaciones estén activados, y la batería dura más. El portal (modo AP) sigue funcionando |
 | `slack_token` | `xapp-…` | Token de app de Slack. Vacío lo borra. |
 | `<regla>_en` | 0/1 | Reglas: `call`, `whatsapp`, `slack`, `discord`, `messenger`, `other` |
 | `<regla>_color` | `rrggbb` | Color en hexadecimal, con o sin `#` |
@@ -56,7 +57,7 @@ Las claves desconocidas se ignoran.
  "ble":"iPhone (ANCS)","bonds":1,"charger":"CHARGING","time":"17:23","quiet_now":false,
  "brightness":100,"sound":true,"volume":100,"vibrate":true,"vib":80,"out_j2":"buzzer","out_tp4":"none",
  "quiet_en":false,"quiet_start":22,"quiet_end":7,"tz":-300,"ap_open":false,
- "wifi":{"ssid":"Casa","pass_set":true,"state":"connected","ip":"192.168.1.50","rssi":-54},
+ "wifi":{"en":true,"ssid":"Casa","pass_set":true,"state":"connected","ip":"192.168.1.50","rssi":-54},
  "slack":{"en":true,"token_set":true,"state":"connected","error":""},
  "auto_update":true,"ota":{"state":"up_to_date","current":"0.4.0","latest":"0.4.0","progress":0,"error":""},
  "rules":[{"key":"whatsapp","en":true,"color":"00ff00","beeps":2,"on":100,"gap":120,"rep":1}, ...]}

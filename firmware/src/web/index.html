@@ -3,270 +3,396 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#060a17">
 <title>DeepPulse</title>
 <style>
-:root{--bg:#0b1020;--card:#141b2f;--card2:#1b2440;--line:#26304f;--txt:#e8ecf7;--mut:#8d97b5;--acc:#4f8cff;--acc2:#7c5cff;--ok:#2fd27a;--warn:#ffb020;--bad:#ff5470;--r:16px}
+:root{--bg:#060a17;--top:#0d1533;--card:#111a33;--hi:#172243;--st:rgba(255,255,255,.1);--txt:#eff3ff;--mut:#8e99bc;--faint:#5a6488;--acc:#5b8cff;--acc2:#a56bff;--ok:#38db98;--warn:#ffb648;--bad:#ff5c7c;--grad:linear-gradient(135deg,#5b8cff,#a56bff)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-header{position:sticky;top:0;z-index:5;background:linear-gradient(180deg,#0b1020 70%,rgba(11,16,32,0));padding:16px 16px 8px}
-.brand{display:flex;align-items:center;gap:12px}
-.logo{width:40px;height:40px;border-radius:12px;background:conic-gradient(from 200deg,#4f8cff,#7c5cff,#ff4fd8,#4f8cff);display:grid;place-items:center;box-shadow:0 0 24px rgba(124,92,255,.45)}
-.logo i{width:14px;height:14px;border-radius:50%;background:#fff;animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}70%{box-shadow:0 0 0 12px rgba(255,255,255,0)}100%{box-shadow:0 0 0 0 rgba(255,255,255,0)}}
-.brand h1{font-size:20px;margin:0;letter-spacing:.3px}
-.brand small{color:var(--mut);display:block;font-size:12px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
-.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:12px;color:var(--mut)}
-.chip b{width:8px;height:8px;border-radius:50%;background:var(--mut)}
-.chip.ok b{background:var(--ok)}.chip.warn b{background:var(--warn)}.chip.bad b{background:var(--bad)}
-nav{display:flex;gap:6px;overflow-x:auto;padding:10px 16px;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mut);padding:8px 14px;border-radius:999px;font:inherit;font-size:14px}
-nav button.on{background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;border-color:transparent}
-main{padding:4px 16px 120px;max-width:720px;margin:0 auto}
-section{display:none}section.on{display:block;animation:fade .2s}
-@keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1}}
-.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:12px}
-.card h2{font-size:16px;margin:0 0 4px}
-.card p.hint{color:var(--mut);font-size:13px;margin:0 0 12px}
-.row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.row:first-of-type{border-top:0}
-.row label{color:var(--txt)}
-.row .sub{color:var(--mut);font-size:12px;display:block}
-input[type=text],input[type=password],select,input[type=number]{background:var(--card2);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 11px;font:inherit;width:100%;min-width:0}
-input:focus,select:focus{outline:2px solid var(--acc);outline-offset:0}
-input[type=number]{width:84px;text-align:center}
-select{width:auto}
-input[type=range]{width:100%;accent-color:var(--acc)}
-.rng{display:flex;align-items:center;gap:10px;width:60%}
-.rng output{min-width:42px;text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
-.sw{position:relative;width:48px;height:28px;flex:none}
-.sw input{opacity:0;width:0;height:0}
-.sw span{position:absolute;inset:0;background:#33405f;border-radius:999px;transition:.2s}
-.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
-.sw input:checked+span{background:var(--ok)}
-.sw input:checked+span:before{transform:translateX(20px)}
-.btn{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:600;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));cursor:pointer}
-.btn.sec{background:var(--card2);border:1px solid var(--line);color:var(--txt);font-weight:500}
-.btn.bad{background:var(--bad)}
-.btn:disabled{opacity:.5}
-.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.rule{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px;background:var(--card2)}
-.rule .top{display:flex;align-items:center;gap:12px}
-.rule .name{flex:1;font-weight:600}
-.rule .name small{display:block;color:var(--mut);font-weight:400;font-size:12px}
-.dot{width:38px;height:38px;border-radius:12px;border:2px solid rgba(255,255,255,.15);position:relative;overflow:hidden;flex:none}
-.dot input{position:absolute;inset:-8px;width:60px;height:60px;border:0;padding:0;opacity:0;cursor:pointer}
-.rule .more{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
-.rule .more label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
-.rule .more input{width:100%}
-.rule.off{opacity:.55}
-.nets{margin-top:8px;display:none;border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.nets div{padding:10px 12px;border-top:1px solid var(--line);display:flex;justify-content:space-between;cursor:pointer}
-.nets div:first-child{border-top:0}.nets div:hover{background:var(--card2)}
-.bar{height:8px;background:var(--card2);border-radius:999px;overflow:hidden;margin-top:10px;display:none}
-.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2));transition:width .4s}
-.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
-.kv span:nth-child(odd){color:var(--mut)}
-.field{margin-top:10px}.field label{display:block;font-size:13px;color:var(--mut);margin-bottom:4px}
-.inline{display:flex;gap:8px}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:#fff;color:#0b1020;padding:12px 18px;border-radius:12px;font-weight:600;transition:.3s;max-width:90%;z-index:9;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-#toast.show{transform:translateX(-50%) translateY(0)}#toast.err{background:var(--bad);color:#fff}
-a{color:var(--acc)}
+html,body{margin:0;min-height:100%;color:var(--txt);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{background:radial-gradient(120% 60% at 30% -10%,#1a2a66 0,var(--top) 30%,var(--bg) 70%) fixed,var(--bg)}
+main{max-width:560px;margin:0 auto;padding:22px 18px 110px}
+svg{width:22px;height:22px;fill:currentColor;flex:none}
+h1{font-size:28px;font-weight:800;letter-spacing:-.6px;margin:2px 0 0}
+h2{font-size:28px;font-weight:800;letter-spacing:-.6px;margin:0 0 4px}
+h3{font-size:18px;font-weight:800;margin:22px 4px 12px}
+.mut{color:var(--mut)}.sm{font-size:13px}.xs{font-size:12px}
+.sub{color:var(--mut);font-size:14.5px;margin:0 0 18px}
+section{display:none}section.on{display:block;animation:fade .25s}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.card{background:var(--card);border:1px solid var(--st);border-radius:24px;padding:18px;margin-bottom:14px;position:relative}
+.card.tap{cursor:pointer}.card.tap:active{transform:scale(.99)}
+.hero{background:linear-gradient(135deg,rgba(91,140,255,.28),rgba(165,107,255,.16) 55%,var(--card));padding:22px}
+.row{display:flex;align-items:center;gap:14px}
+.grow{flex:1;min-width:0}
+.badge{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none}
+.title{font-size:16px;font-weight:700}
+.orb{border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;transition:background .3s,box-shadow .3s}
+.orb.breathe{animation:br 3s ease-in-out infinite}
+@keyframes br{50%{transform:scale(1.06);filter:brightness(1.15)}}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;font-size:13px;font-weight:700;white-space:nowrap}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 6px;border-radius:99px;background:rgba(0,0,0,.22);font-size:13px;font-weight:600}
+.chip i{width:16px;height:16px;border-radius:50%}
+.btn{border:0;border-radius:18px;height:54px;padding:0 20px;font:inherit;font-weight:700;font-size:16px;color:#fff;background:var(--grad);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 24px rgba(91,140,255,.3)}
+.btn.out{background:transparent;border:1px solid rgba(255,255,255,.18);box-shadow:none}
+.btn.bad{background:rgba(255,92,124,.15);color:var(--bad);box-shadow:none}
+.btn.txt{background:none;box-shadow:none;color:var(--acc);height:auto;padding:6px 4px;font-size:15px}
+.btn:disabled{opacity:.45}
+.btns{display:flex;gap:10px;margin-top:18px}.btns .btn{flex:1}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{margin:0;padding:16px;min-height:150px;display:flex;flex-direction:column}
+.tile .badge{width:36px;height:36px;border-radius:11px}.tile svg{width:19px;height:19px}
+.tile .v{font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:2px 0 6px}
+.sw{position:relative;width:52px;height:32px;flex:none;cursor:pointer}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw span{position:absolute;inset:0;background:#2a3456;border-radius:99px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:24px;height:24px;left:4px;top:4px;background:#c9d2ee;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--acc)}
+.sw input:checked+span:before{transform:translateX(20px);background:#fff}
+hr{border:0;border-top:1px solid var(--st);margin:16px 0}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.rv{font-weight:800;font-variant-numeric:tabular-nums;min-width:48px;text-align:right}
+input[type=text],input[type=password],select{width:100%;background:var(--hi);border:1px solid var(--st);color:var(--txt);border-radius:14px;padding:14px;font:inherit;outline:none}
+input:focus,select:focus{border-color:var(--acc)}
+select{appearance:none;-webkit-appearance:none;text-align:center;font-size:20px;font-weight:800;padding:10px}
+.seg{display:flex;background:var(--hi);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:none;color:var(--mut);font:inherit;font-weight:700;padding:10px 4px;border-radius:11px;cursor:pointer}
+.seg button.on{background:var(--grad);color:#fff}
+.day{position:relative;height:12px;border-radius:99px;background:var(--hi);overflow:hidden;margin:16px 0 6px}
+.day i{position:absolute;top:0;bottom:0;background:linear-gradient(90deg,var(--acc2),var(--acc))}
+.day b{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;border-radius:2px}
+.hours{display:flex;justify-content:space-between;font-size:11px;color:var(--faint)}
+.bars{display:flex;align-items:flex-end;gap:3px;height:20px}.bars i{width:5px;border-radius:2px;background:var(--faint)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:rgba(10,17,38,.95);backdrop-filter:blur(12px);border-top:1px solid var(--st);display:flex;justify-content:center;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+nav button{flex:1;max-width:110px;border:0;background:none;color:var(--mut);font:inherit;font-size:12.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:0}
+nav button span{width:62px;height:32px;border-radius:16px;display:grid;place-items:center;transition:.2s}
+nav button.on{color:var(--txt)}nav button.on span{background:rgba(91,140,255,.22)}
+.app{display:flex;align-items:center;gap:14px;cursor:pointer}
+.app.off .orb{background:var(--hi)!important;box-shadow:none!important}
+.app.off .title{color:var(--mut)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:8;display:none;align-items:flex-end;justify-content:center}
+.ov.on{display:flex;animation:fade .2s}
+.sheet{background:#0e1630;border:1px solid var(--st);border-bottom:0;border-radius:28px 28px 0 0;width:100%;max-width:560px;max-height:92vh;overflow:auto;padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
+.sheet:before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:var(--faint);margin:0 auto 14px}
+.sheet h4{font-size:22px;font-weight:800;margin:0 0 4px}
+.lbl{font-size:13px;font-weight:700;color:var(--mut);margin:20px 0 10px;text-transform:uppercase;letter-spacing:.6px}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:10px}
+.pal button{aspect-ratio:1;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.pal button.on{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}
+.pal label{aspect-ratio:1;border-radius:50%;background:conic-gradient(red,#ff0,lime,cyan,blue,#f0f,red);position:relative;overflow:hidden;cursor:pointer}
+.pal label input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.rh{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rh button{text-align:left;border:1px solid var(--st);background:var(--hi);color:var(--txt);border-radius:16px;padding:12px;font:inherit;cursor:pointer}
+.rh button b{display:block}.rh button small{color:var(--mut)}
+.rh button.on{border-color:var(--acc);background:rgba(91,140,255,.18)}
+.step{display:flex;align-items:center;justify-content:space-between;padding:8px 0}
+.step div{display:flex;align-items:center;gap:6px}
+.step button{width:38px;height:38px;border-radius:12px;border:1px solid var(--st);background:var(--hi);color:var(--txt);font-size:20px;cursor:pointer}
+.step output{min-width:70px;text-align:center;font-weight:800}
+.prev{display:grid;place-items:center;padding:8px 0 4px}
+.net{display:flex;align-items:center;gap:12px;padding:13px 4px;border-bottom:1px solid var(--st);cursor:pointer}
+.net:last-child{border:0}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:var(--mut);font:inherit;font-weight:700;cursor:pointer}
+.stepn{display:flex;gap:12px;margin:14px 0}.stepn>div{flex:1;min-width:0}.stepn>b{width:28px;height:28px;border-radius:50%;background:var(--grad);display:grid;place-items:center;flex:none;font-size:14px}
+.code{background:var(--hi);border-radius:12px;padding:10px;font:11px/1.4 ui-monospace,Consolas,monospace;color:var(--mut);word-break:break-all;max-height:90px;overflow:auto}
+.ring{position:relative;width:96px;height:96px;flex:none}
+.ring svg{width:96px;height:96px;transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-items:center;font-weight:800}
+.err{color:var(--bad);font-size:13px;margin-top:10px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,40px);opacity:0;background:#eff3ff;color:#0b1020;padding:12px 18px;border-radius:14px;font-weight:700;transition:.3s;max-width:90%;z-index:9;pointer-events:none}
+#toast.on{transform:translate(-50%,0);opacity:1}#toast.e{background:var(--bad);color:#fff}
+#off{display:none;background:rgba(255,92,124,.15);color:var(--bad);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:14px}
 </style>
 </head>
 <body>
-<header>
-  <div class="brand"><div class="logo"><i></i></div><div><h1>DeepPulse</h1><small id="fw">conectando…</small></div></div>
-  <div class="chips">
-    <span class="chip" id="c-ble"><b></b><span>Teléfono</span></span>
-    <span class="chip" id="c-wifi"><b></b><span>WiFi</span></span>
-    <span class="chip" id="c-slack"><b></b><span>Slack</span></span>
-    <span class="chip" id="c-chg"><b></b><span>Batería</span></span>
-    <span class="chip" id="c-time"><b></b><span>--:--</span></span>
-  </div>
-</header>
-<nav id="tabs">
-  <button data-t="apps" class="on">Apps</button>
-  <button data-t="out">Luz y aviso</button>
-  <button data-t="quiet">Silencio</button>
-  <button data-t="net">WiFi y Slack</button>
-  <button data-t="upd">Actualizar</button>
-  <button data-t="sys">Sistema</button>
-</nav>
 <main>
-<section id="t-apps" class="on">
-  <div class="card"><h2>Notificaciones por app</h2><p class="hint">Color y patrón de cada app. Toca el círculo para cambiar el color.</p><div id="rules"></div>
-  <div class="btns"><button class="btn" onclick="saveRules()">Guardar apps</button></div></div>
+<div id="off">Sin conexión con la placa. Comprueba que sigues en su red WiFi.</div>
+
+<section id="t0" class="on">
+  <div class="row" style="margin-bottom:18px"><div class="grow"><div class="mut">Tu dispositivo</div><h1>DeepPulse</h1></div></div>
+  <div class="card hero">
+    <div class="row"><div class="orb breathe" id="h-orb" style="width:64px;height:64px"></div>
+      <div class="grow"><div style="font-size:20px;font-weight:800" id="h-t">Listo para avisarte</div><div class="mut sm" id="h-s"></div></div></div>
+    <div class="chips" id="h-chips"></div>
+    <div class="btns"><button class="btn" style="flex:2" onclick="testFirst()"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Probar aviso</button><button class="btn out" onclick="go(1)">Colores</button></div>
+  </div>
+  <div class="card"><div class="row"><div class="badge" id="b-bg"></div><div class="grow"><div class="title">Batería</div><div class="mut sm" id="b-d"></div></div><span class="pill" id="b-p"></span></div></div>
+  <h3>Estado</h3>
+  <div class="grid" id="tiles"></div>
+  <div class="card tap" style="margin-top:14px" onclick="go(2)"><div class="row"><div class="badge" id="q-b"></div><div class="grow"><div class="title">Horario de silencio</div><div class="mut sm" id="q-d"></div></div><div style="font-size:20px;font-weight:800" class="mut" id="q-t">--:--</div></div></div>
 </section>
 
-<section id="t-out">
-  <div class="card"><h2>LED</h2>
-    <div class="row"><label>Brillo</label><div class="rng"><input type="range" id="brightness" min="5" max="100"><output></output></div></div>
-  </div>
-  <div class="card"><h2>Sonido y vibración</h2><p class="hint">El volumen y la intensidad se aplican a las salidas configuradas como buzzer o motor.</p>
-    <div class="row"><label>Sonido</label><label class="sw"><input type="checkbox" id="sound"><span></span></label></div>
-    <div class="row"><label>Volumen</label><div class="rng"><input type="range" id="volume" min="10" max="100"><output></output></div></div>
-    <div class="row"><label>Vibración</label><label class="sw"><input type="checkbox" id="vibrate"><span></span></label></div>
-    <div class="row"><label>Intensidad</label><div class="rng"><input type="range" id="vib" min="10" max="100"><output></output></div></div>
-  </div>
-  <div class="card"><h2>Salidas</h2><p class="hint">Qué hay conectado en cada salida. TP4 necesita el arreglo de hardware descrito en la documentación.</p>
-    <div class="row"><label>J2 <span class="sub">IO5, conector de la placa</span></label><select id="out_j2"><option value="buzzer">Buzzer</option><option value="motor">Motor</option><option value="none">Nada</option></select></div>
-    <div class="row"><label>TP4 <span class="sub">GPIO20, requiere transistor</span></label><select id="out_tp4"><option value="none">Nada</option><option value="buzzer">Buzzer</option><option value="motor">Motor</option></select></div>
-  </div>
-  <div class="btns"><button class="btn" onclick="saveOut()">Guardar</button><button class="btn sec" onclick="test('other')">Probar aviso</button></div>
+<section id="t1">
+  <h2>Apps</h2><p class="sub">Elige qué apps te avisan y con qué color y ritmo. Toca una app para personalizarla.</p>
+  <div id="apps"></div>
 </section>
 
-<section id="t-quiet">
-  <div class="card"><h2>Horario de silencio</h2><p class="hint">Durante este horario solo se enciende la luz, sin sonido ni vibración.</p>
-    <div class="row"><label>Activado</label><label class="sw"><input type="checkbox" id="quiet_en"><span></span></label></div>
-    <div class="row"><label>Desde</label><select id="quiet_start"></select></div>
-    <div class="row"><label>Hasta</label><select id="quiet_end"></select></div>
-    <div class="btns"><button class="btn" onclick="saveQuiet()">Guardar</button><button class="btn sec" onclick="syncTime(true)">Poner la hora del teléfono</button></div>
+<section id="t2">
+  <h2>Aviso</h2><p class="sub">Cómo te avisa DeepPulse: luz, sonido y vibración.</p>
+  <div class="card"><div class="row"><div class="badge" style="background:rgba(255,182,72,.15);color:var(--warn)">☀</div><div class="grow title">Brillo del LED</div><span class="rv" id="v-brightness"></span></div>
+    <input type="range" min="5" max="100" id="brightness" oninput="rv(this)" onchange="setv('brightness',this.value)"></div>
+  <div class="card">
+    <div class="row"><div class="badge" style="background:rgba(91,140,255,.15);color:var(--acc)">♪</div><div class="grow"><div class="title">Sonido</div><div class="mut sm">Pitidos del buzzer</div></div><label class="sw"><input type="checkbox" id="sound" onchange="setv('sound',+this.checked)"><span></span></label></div>
+    <div class="row" style="margin-top:8px"><span class="mut sm grow">Volumen</span><span class="rv" id="v-volume"></span></div>
+    <input type="range" min="10" max="100" id="volume" oninput="rv(this)" onchange="setv('volume',this.value)">
+    <hr>
+    <div class="row"><div class="badge" style="background:rgba(165,107,255,.15);color:var(--acc2)">≋</div><div class="grow"><div class="title">Vibración</div><div class="mut sm">Motor de vibración</div></div><label class="sw"><input type="checkbox" id="vibrate" onchange="setv('vibrate',+this.checked)"><span></span></label></div>
+    <div class="row" style="margin-top:8px"><span class="mut sm grow">Intensidad</span><span class="rv" id="v-vib"></span></div>
+    <input type="range" min="10" max="100" id="vib" oninput="rv(this)" onchange="setv('vib',this.value)">
   </div>
+  <div class="card">
+    <div class="row"><div class="badge" id="qb2"></div><div class="grow"><div class="title">Horario de silencio</div><div class="mut sm">Solo luz, sin sonido ni vibración</div></div><label class="sw"><input type="checkbox" id="quiet_en" onchange="setv('quiet_en',+this.checked)"><span></span></label></div>
+    <div class="row" style="margin-top:16px"><div class="grow"><div class="mut xs" style="margin-bottom:6px">Desde</div><select id="quiet_start" onchange="setv('quiet_start',this.value)"></select></div><div class="grow"><div class="mut xs" style="margin-bottom:6px">Hasta</div><select id="quiet_end" onchange="setv('quiet_end',this.value)"></select></div></div>
+    <div class="day" id="day"></div><div class="hours"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>
+    <div class="row" style="margin-top:14px"><span class="mut sm grow" id="clock">Hora de la placa: --:--</span><button class="btn txt" onclick="syncTime(true)">Poner en hora</button></div>
+  </div>
+  <div class="card"><div class="title">Qué hay conectado</div><div class="mut sm" style="margin-bottom:14px">Salida J2 de la placa y TP4 (TP4 necesita un transistor añadido)</div>
+    <div class="mut xs" style="margin-bottom:6px">J2</div><div class="seg" id="out_j2"></div>
+    <div class="mut xs" style="margin:14px 0 6px">TP4</div><div class="seg" id="out_tp4"></div></div>
 </section>
 
-<section id="t-net">
-  <div class="card"><h2>WiFi de casa</h2><p class="hint">Solo se usa para Slack directo y las actualizaciones automáticas.</p>
-    <div class="kv" style="margin-bottom:8px"><span>Estado</span><span id="wifi-st">—</span></div>
-    <div class="field"><label>Red</label><div class="inline"><input type="text" id="wifi_ssid" maxlength="32" autocomplete="off" placeholder="Nombre de la red"><button class="btn sec" onclick="scan()" id="b-scan">Buscar</button></div><div class="nets" id="nets"></div></div>
-    <div class="field"><label>Contraseña</label><input type="password" id="wifi_pass" maxlength="64" placeholder="Sin cambios" autocomplete="new-password"></div>
-    <div class="btns"><button class="btn" onclick="saveWifi()">Guardar WiFi</button><button class="btn sec" onclick="forgetWifi()">Olvidar red</button></div>
+<section id="t3">
+  <h2>Conexión</h2><p class="sub">El WiFi de casa sirve para las actualizaciones y para recibir Slack sin el teléfono.</p>
+  <div class="card">
+    <div class="row"><div class="badge" id="w-sb"></div><div class="grow"><div class="title">WiFi</div><div class="mut sm" id="w-sd"></div></div><label class="sw"><input type="checkbox" id="wifi_en" onchange="setv('wifi_en',+this.checked,this.checked?'WiFi encendido':'WiFi apagado')"><span></span></label></div>
+    <hr>
+    <div class="row"><div class="badge" id="w-b" style="width:48px;height:48px"></div><div class="grow"><div class="mut sm">WiFi de casa</div><div style="font-size:19px;font-weight:800" id="w-n"></div></div><div class="bars" id="w-bars"></div></div>
+    <div class="row" style="margin-top:14px"><span class="pill" id="w-p"></span><span class="mut xs" id="w-ip"></span></div>
+    <div class="err" id="w-err" style="display:none">Revisa la contraseña. DeepPulse solo se conecta a redes de 2,4 GHz.</div>
+    <div class="btns"><button class="btn" style="flex:2" onclick="openWifi()" id="w-btn">Configurar WiFi</button><button class="btn out" id="w-forget" onclick="forgetWifi()">Olvidar</button></div>
   </div>
-  <div class="card"><h2>Slack directo</h2><p class="hint">Recibe los mensajes de Slack por WiFi aunque el teléfono no esté cerca. Necesita un token de app <b>xapp-…</b> (guía en docs/slack.md del repositorio).</p>
-    <div class="kv" style="margin-bottom:8px"><span>Estado</span><span id="slack-st">—</span></div>
-    <div class="row"><label>Activar</label><label class="sw"><input type="checkbox" id="slack_en"><span></span></label></div>
-    <div class="field"><label>Token de app</label><input type="password" id="slack_token" maxlength="160" placeholder="Sin cambios" autocomplete="off"></div>
-    <div class="btns"><button class="btn" onclick="saveSlack()">Guardar Slack</button></div>
-  </div>
-</section>
-
-<section id="t-upd">
-  <div class="card"><h2>Actualizaciones</h2><p class="hint">La placa busca versiones nuevas en GitHub y se instalan solas cuando está conectada al USB.</p>
-    <div class="kv"><span>Versión instalada</span><span id="u-cur">—</span><span>Última versión</span><span id="u-last">—</span><span>Estado</span><span id="u-st">—</span></div>
-    <div class="bar" id="u-bar"><i></i></div>
-    <div class="row" style="margin-top:8px"><label>Actualizar automáticamente</label><label class="sw"><input type="checkbox" id="auto_update" onchange="send('set','auto_update='+(this.checked?1:0),'Guardado')"><span></span></label></div>
-    <div class="btns"><button class="btn sec" onclick="send('ota_check','','Buscando…')">Buscar ahora</button><button class="btn" id="b-inst" onclick="install()">Instalar</button></div>
+  <div class="card">
+    <div class="row"><div class="badge" style="background:rgba(200,0,255,.15);color:#d36bff"><svg viewBox="0 0 24 24"><path d="M10 3 9 9H4v2h4.7l-.6 4H3v2h4.8L7 21h2l.8-4h4L13 21h2l.8-4H21v-2h-4.9l.6-4H21V9h-4l1-6h-2l-1 6h-4l1-6zm.7 8h4l-.6 4h-4z"/></svg></div><div class="grow"><div class="title">Slack directo</div><div class="mut sm">Avisos de Slack por WiFi, aunque el teléfono no esté cerca</div></div><label class="sw"><input type="checkbox" id="slack_en" onchange="slackSwitch(this)"><span></span></label></div>
+    <div class="row" style="margin-top:14px"><span class="pill" id="s-p"></span><span class="grow"></span><button class="btn txt" onclick="openToken()" id="s-tok">Añadir token</button></div>
+    <div class="err" id="s-err" style="display:none"></div>
+    <div class="mut xs" id="s-note" style="display:none;margin-top:8px">Mientras Slack directo está conectado, se ignoran los avisos de Slack del teléfono para no avisar dos veces.</div>
   </div>
 </section>
 
-<section id="t-sys">
-  <div class="card"><h2>Teléfono</h2>
-    <div class="kv"><span>Bluetooth</span><span id="s-ble">—</span><span>Emparejados</span><span id="s-bonds">—</span></div>
-    <div class="btns"><button class="btn bad" onclick="forget()">Olvidar teléfonos</button></div>
+<section id="t4">
+  <h2>Sistema</h2><p class="sub">Actualizaciones, teléfonos y ajustes del dispositivo.</p>
+  <div class="card hero">
+    <div class="row"><div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.5" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="3"/><circle id="o-arc" cx="18" cy="18" r="15.5" fill="none" stroke="url(#g)" stroke-width="3" stroke-linecap="round" stroke-dasharray="97.4" stroke-dashoffset="97.4"/><defs><linearGradient id="g"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#a56bff"/></linearGradient></defs></svg><div id="o-c"></div></div>
+      <div class="grow"><div class="mut sm">Firmware</div><div style="font-size:22px;font-weight:800" id="o-v"></div><div class="sm" id="o-s"></div></div></div>
+    <div class="btns"><button class="btn out" onclick="send('ota_check','','Buscando…')">Buscar</button><button class="btn" id="o-inst" style="flex:2" onclick="install()">Instalar</button></div>
+    <hr><div class="row"><div class="grow"><div class="title">Actualizar automáticamente</div><div class="mut sm">Se instalan solas cuando está conectada al USB</div></div><label class="sw"><input type="checkbox" id="auto_update" onchange="setv('auto_update',+this.checked)"><span></span></label></div>
   </div>
-  <div class="card"><h2>Red del portal</h2><p class="hint" id="ap-info">—</p>
-    <div class="field"><label>Nueva contraseña (8-64)</label><input type="password" id="ap_pass" maxlength="64" placeholder="Sin cambios" autocomplete="new-password"></div>
-    <div class="row"><label>Red abierta (sin contraseña)</label><label class="sw"><input type="checkbox" id="ap_open"><span></span></label></div>
-    <div class="btns"><button class="btn" onclick="saveAp()">Guardar</button></div>
-  </div>
-  <div class="card"><h2>Dispositivo</h2>
-    <div class="kv"><span>Firmware</span><span id="s-fw">—</span><span>Hardware</span><span>DSD_DeepPulse_ESP v1.0 rev.A</span><span>Cargador</span><span id="s-chg">—</span></div>
-    <div class="btns"><button class="btn sec" onclick="reboot()">Reiniciar</button><button class="btn sec" onclick="exitPortal()">Cerrar portal</button></div>
-  </div>
+  <div class="card"><div class="row"><div class="badge" style="background:rgba(91,140,255,.15);color:var(--acc)"><svg viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg></div><div class="grow"><div class="title">Teléfonos</div><div class="mut sm" id="p-d"></div></div></div>
+    <div class="btns"><button class="btn bad" onclick="forget()">Olvidar teléfonos</button></div></div>
+  <div class="card"><div class="title">Red del portal</div><div class="mut sm" id="ap-i"></div>
+    <div class="pw" style="margin-top:14px"><input type="password" id="ap_pass" maxlength="64" placeholder="Nueva contraseña (8-64)" autocomplete="new-password"><button onclick="peek(this)">Ver</button></div>
+    <div class="row" style="margin-top:12px"><span class="grow">Red abierta (sin contraseña)</span><label class="sw"><input type="checkbox" id="ap_open"><span></span></label></div>
+    <div class="btns"><button class="btn out" onclick="saveAp()">Guardar</button></div></div>
+  <div class="card"><div class="title">Dispositivo</div>
+    <div class="mut sm" style="margin-top:6px" id="d-i"></div>
+    <div class="btns"><button class="btn out" onclick="reboot()">Reiniciar</button><button class="btn out" onclick="exitPortal()">Cerrar portal</button></div></div>
 </section>
 </main>
+
+<nav id="nav"></nav>
+<div class="ov" id="ov" onclick="if(event.target===this)closeSheet()"><div class="sheet" id="sheet"></div></div>
 <div id="toast"></div>
+
 <script>
 const $=id=>document.getElementById(id);
-const NAMES={call:["Llamadas","Llamada entrante"],whatsapp:["WhatsApp",""],slack:["Slack",""],discord:["Discord",""],messenger:["Messenger",""],other:["Otras apps","Cualquier otra notificación"]};
-let S=null,rulesDrawn=false;
-
-function toast(msg,err){const t=$("toast");t.textContent=msg;t.className="show"+(err?" err":"");clearTimeout(t._h);t._h=setTimeout(()=>t.className=err?"err":"",2600)}
-async function send(cmd,body,okMsg){
-  try{const r=await fetch("/api/"+cmd,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body||""});
-    const j=await r.json();if(!j.ok)throw new Error(j.error||"error");if(okMsg)toast(okMsg);setTimeout(load,400);return j}
-  catch(e){toast(e.message==="Failed to fetch"?"Sin conexión con la placa":e.message,true);return null}}
+const P={
+ home:"M12 3 3 10v11h6v-6h6v6h6V10z",
+ pal:"M12 3a9 9 0 0 0 0 18c.8 0 1.5-.7 1.5-1.5 0-.4-.2-.7-.4-1-.2-.3-.4-.6-.4-1 0-.8.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5c0-4.4-4-8-9-8zm-5.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3-4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm3 4a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z",
+ bell:"M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 0 0-3 0v.7C7.6 5.4 6 7.9 6 11v5l-2 2v1h16v-1z",
+ wifi:"M12 21l3.6-4.8a6 6 0 0 0-7.2 0zM1 9l2 2a12.7 12.7 0 0 1 18 0l2-2A15.5 15.5 0 0 0 1 9zm4 4 2 2a7 7 0 0 1 10 0l2-2a9.9 9.9 0 0 0-14 0z",
+ sys:"M17 1H7a2 2 0 0 0-2 2v18a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3a2 2 0 0 0-2-2zm0 18H7V5h10zm-4-6V8h-2v5H8l4 4 4-4z",
+ bt:"M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z",
+ hash:"M10 3 9 9H4v2h4.7l-.6 4H3v2h4.8L7 21h2l.8-4h4L13 21h2l.8-4H21v-2h-4.9l.6-4H21V9h-4l1-6h-2l-1 6h-4l1-6zm.7 8h4l-.6 4h-4z",
+ bat:"M15.7 4H14V2h-4v2H8.3C7.6 4 7 4.6 7 5.3v15.3c0 .8.6 1.4 1.3 1.4h7.3c.8 0 1.4-.6 1.4-1.3V5.3C17 4.6 16.4 4 15.7 4z",
+ moon:"M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z",
+ call:"M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z",
+ chat:"M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z",
+ head:"M12 1a9 9 0 0 0-9 9v7a3 3 0 0 0 3 3h3v-8H5v-2a7 7 0 0 1 14 0v2h-4v8h3a3 3 0 0 0 3-3v-7a9 9 0 0 0-9-9z",
+ forum:"M21 6h-2v9H6v2c0 .6.4 1 1 1h11l4 4V7c0-.6-.4-1-1-1zm-4 6V3c0-.6-.4-1-1-1H3c-.6 0-1 .4-1 1v14l4-4h10c.6 0 1-.4 1-1z",
+ apps:"M4 8h4V4H4zm6 12h4v-4h-4zm-6 0h4v-4H4zm0-6h4v-4H4zm6 0h4v-4h-4zm6-10v4h4V4zm-6 4h4V4h-4zm6 6h4v-4h-4zm0 6h4v-4h-4z",
+ chev:"M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z",
+ play:"M8 5v14l11-7z"};
+const ic=(n,s)=>`<svg viewBox="0 0 24 24"${s?` style="width:${s}px;height:${s}px"`:""}><path d="${P[n]}"/></svg>`;
+const C={ok:"#38db98",warn:"#ffb648",bad:"#ff5c7c",acc:"#5b8cff",acc2:"#a56bff",mut:"#8e99bc",faint:"#5a6488"};
+const APPS={call:["Llamadas","call","Llamadas entrantes y perdidas"],whatsapp:["WhatsApp","chat","Mensajes y grupos"],slack:["Slack","hash","Desde el teléfono o Slack directo"],discord:["Discord","head","Mensajes y menciones"],messenger:["Messenger","forum","Facebook Messenger"],other:["Otras apps","apps","Correo, Telegram, Instagram y el resto"]};
+const PAL=["ff0000","ff4d00","ffb000","ffee00","7dff00","00ff00","00ffa0","00e5ff","00a0ff","3c3cff","8a00ff","c800ff","ff00b4","ff2a6d","ffffff","ffd2a0"];
+const RH=[["Suave","Un toque corto",1,150,100,1],["Doble","Dos toques rápidos",2,100,120,1],["Triple","Tres toques muy rápidos",3,60,80,1],["Largo","Un aviso de un segundo",1,1000,100,1],["Insistente","Se repite tres veces",3,300,300,3]];
+const MANIFEST='{"display_information":{"name":"DeepPulse"},"oauth_config":{"scopes":{"user":["im:history","mpim:history"]}},"settings":{"event_subscriptions":{"user_events":["message.im","message.mpim"]},"socket_mode_enabled":true,"org_deploy_enabled":false,"token_rotation_enabled":false}}';
+let S=null,tab=0,sheetOpen=false,hold=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pill=(el,t,c)=>{el.textContent=t;el.style.color=c;el.style.background=c+"22"};
+const badge=(el,icon,c)=>{el.innerHTML=ic(icon);el.style.color=c;el.style.background=c+"26"};
+const glow=(el,hex,on)=>{el.style.background=on?"#"+hex:"#172243";el.style.boxShadow=on?`0 0 28px #${hex}99,0 0 8px #${hex}`:"none"};
+const two=n=>String(n).padStart(2,"0");
 const enc=o=>Object.entries(o).map(([k,v])=>encodeURIComponent(k)+"="+encodeURIComponent(v)).join("&");
-const b=v=>v?1:0;
+function rname(r){for(const x of RH)if(r.beeps==x[2]&&r.on==x[3]&&r.gap==x[4]&&r.rep==x[5])return x[0];return"Personalizado"}
 
-document.querySelectorAll("#tabs button").forEach(x=>x.onclick=()=>{
-  document.querySelectorAll("#tabs button").forEach(y=>y.classList.toggle("on",y===x));
-  document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="t-"+x.dataset.t))});
-document.querySelectorAll("input[type=range]").forEach(r=>{const o=r.nextElementSibling;r.oninput=()=>o.textContent=r.value+"%"});
-for(const id of ["quiet_start","quiet_end"])for(let h=0;h<24;h++)$(id).add(new Option(String(h).padStart(2,"0")+":00",h));
+function toast(m,e){const t=$("toast");t.textContent=m;t.className="on"+(e?" e":"");clearTimeout(t.h);t.h=setTimeout(()=>t.className="",2600)}
+async function send(cmd,body,ok){
+  try{const r=await fetch("/api/"+cmd,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:body||""});
+    const j=await r.json();if(!j.ok)throw new Error(j.error||"error");if(ok)toast(ok);setTimeout(load,500);return j}
+  catch(e){toast(e.message==="Failed to fetch"?"Sin conexión con la placa":e.message,1);setTimeout(load,300);return null}}
+function setv(k,v,ok){hold=Date.now();const r=S.rules.find(x=>k.startsWith(x.key+"_"));
+  if(r)r[k.slice(r.key.length+1)]=k.endsWith("_en")?!!+v:v;
+  else if(k==="wifi_en")S.wifi.en=!!+v;else if(k==="slack_en")S.slack.en=!!+v;else if(k==="wifi_ssid")S.wifi.ssid=v;
+  else S[k]=typeof S[k]==="boolean"?!!+v:typeof S[k]==="string"?v:+v;
+  render(true);return send("set",enc({[k]:v}),ok||"Guardado")}
 
-function chip(id,cls,text){const c=$(id);c.className="chip "+cls;c.lastElementChild.textContent=text}
-function setRange(id,v){$(id).value=v;$(id).nextElementSibling.textContent=v+"%"}
+// ------------------------------------------------------------------ nav
+const TABS=[["Inicio","home"],["Apps","pal"],["Aviso","bell"],["Conexión","wifi"],["Sistema","sys"]];
+$("nav").innerHTML=TABS.map((t,i)=>`<button onclick="go(${i})"><span>${ic(t[1])}</span>${t[0]}</button>`).join("");
+function go(i){tab=i;document.querySelectorAll("section").forEach((s,j)=>s.classList.toggle("on",j===i));
+  document.querySelectorAll("nav button").forEach((b,j)=>b.classList.toggle("on",j===i));scrollTo(0,0)}
+go(+location.hash.slice(1)||0);
+for(const id of ["quiet_start","quiet_end"])for(let h=0;h<24;h++)$(id).add(new Option(two(h)+":00",h));
+for(const id of ["out_j2","out_tp4"])$(id).innerHTML=[["buzzer","Buzzer"],["motor","Motor"],["none","Nada"]].map(o=>`<button data-v="${o[0]}" onclick="setv('${id}','${o[0]}')">${o[1]}</button>`).join("");
+function rv(el){$("v-"+el.id).textContent=el.value+" %"}
 
-function drawRules(){
-  const box=$("rules");box.innerHTML="";
-  for(const r of S.rules){
-    const n=NAMES[r.key]||[r.key,""];
-    const d=document.createElement("div");d.className="rule"+(r.en?"":" off");d.dataset.key=r.key;
-    d.innerHTML=`<div class="top"><div class="dot" style="background:#${r.color}"><input type="color" value="#${r.color}"></div>
-      <div class="name">${n[0]}<small>${n[1]}</small></div>
-      <button class="btn sec" style="padding:7px 12px">Probar</button>
-      <label class="sw"><input type="checkbox" ${r.en?"checked":""}><span></span></label></div>
-      <div class="more"><div><label>Pitidos</label><input type="number" min="1" max="10" value="${r.beeps}" data-f="beeps"></div>
-      <div><label>Duración ms</label><input type="number" min="20" max="2000" step="10" value="${r.on}" data-f="on"></div>
-      <div><label>Pausa ms</label><input type="number" min="20" max="2000" step="10" value="${r.gap}" data-f="gap"></div>
-      <div><label>Repetir</label><input type="number" min="1" max="5" value="${r.rep}" data-f="rep"></div></div>`;
-    const col=d.querySelector("input[type=color]"),sw=d.querySelector(".sw input");
-    col.oninput=()=>d.querySelector(".dot").style.background=col.value;
-    sw.onchange=()=>d.classList.toggle("off",!sw.checked);
-    d.querySelector("button").onclick=async()=>{await send("set",ruleArgs(d));test(r.key)};
-    box.appendChild(d)}
-  rulesDrawn=true}
-function ruleArgs(d){const k=d.dataset.key,o={};
-  o[k+"_color"]=d.querySelector("input[type=color]").value.slice(1);o[k+"_en"]=b(d.querySelector(".sw input").checked);
-  d.querySelectorAll("[data-f]").forEach(i=>o[k+"_"+i.dataset.f]=i.value);return enc(o)}
-function saveRules(){send("set",[...document.querySelectorAll(".rule")].map(ruleArgs).join("&"),"Apps guardadas")}
-function test(k){send("test","rule="+k)}
+// ------------------------------------------------------------------ status helpers
+function wifiSt(w){if(w.en===false)return["Apagado",C.faint];if(!w.ssid)return["Sin configurar",C.faint];
+  return({connected:["Conectado",C.ok],connecting:["Conectando…",C.warn],failed:["No conecta",C.bad]})[w.state]||["En reposo",C.mut]}
+function slackSt(s){if(!s.en)return["Apagado",C.faint];if(!s.token_set)return["Falta el token",C.warn];
+  return({connected:["Conectado",C.ok],connecting:["Conectando…",C.warn],auth_error:["Token no válido",C.bad],error:["Reintentando…",C.bad]})[s.state]||["Esperando WiFi",C.mut]}
+function otaSt(o){return({checking:["Buscando…",C.acc],up_to_date:["Al día",C.ok],available:["Nueva: "+o.latest,C.acc],downloading:["Instalando "+o.progress+" %",C.acc],rebooting:["Reiniciando…",C.acc],error:["Error al buscar",C.bad]})[o.state]||[S.auto_update?"Automáticas":"Manuales",C.mut]}
+const phoneOn=()=>!S.ble.startsWith("not connected");
+function bleText(){if(!phoneOn())return"Ninguno conectado";return S.ble.replace("iPhone (ANCS)","iPhone").replace("Android (app)","Android").replace("pairing","emparejando…").replace("phone without ANCS","teléfono sin ANCS")}
 
-function fillForm(){
-  setRange("brightness",S.brightness);setRange("volume",S.volume);setRange("vib",S.vib);
-  $("sound").checked=S.sound;$("vibrate").checked=S.vibrate;$("out_j2").value=S.out_j2;$("out_tp4").value=S.out_tp4;
-  $("quiet_en").checked=S.quiet_en;$("quiet_start").value=S.quiet_start;$("quiet_end").value=S.quiet_end;
-  $("wifi_ssid").value=S.wifi.ssid;$("wifi_pass").placeholder=S.wifi.pass_set?"Sin cambios":"Sin contraseña";
-  $("slack_en").checked=S.slack.en;$("slack_token").placeholder=S.slack.token_set?"Guardado (sin cambios)":"xapp-…";
-  $("auto_update").checked=S.auto_update;$("ap_open").checked=S.ap_open;drawRules()}
+// ------------------------------------------------------------------ render
+function busy(){const a=document.activeElement;return sheetOpen||Date.now()-hold<1500||(a&&/INPUT|SELECT/.test(a.tagName)&&a.type!=="checkbox")}
+function render(force){
+  if(!S)return;const on=S.rules.filter(r=>r.en),q=S.quiet_now;
+  // home
+  glow($("h-orb"),on[0]?on[0].color:"5a6488",on.length>0);$("h-orb").innerHTML=ic(q?"moon":"bell",30);
+  $("h-t").textContent=q?"Modo silencio":"Listo para avisarte";
+  $("h-s").textContent=q?`Solo luz hasta las ${two(S.quiet_end)}:00`:`${on.length} de ${S.rules.length} apps avisan`;
+  $("h-chips").innerHTML=on.map(r=>`<span class="chip"><i style="background:#${r.color};box-shadow:0 0 8px #${r.color}"></i>${APPS[r.key]?APPS[r.key][0]:esc(r.key)}</span>`).join("");
+  const ch=S.charger==="CHARGING"?["Cargando por USB","Cargando",C.acc]:S.charger==="COMPLETE"?["Carga completa, puedes desconectar el USB","Llena",C.ok]:["Funcionando con batería (esta placa no mide el %)","Sin USB",C.mut];
+  badge($("b-bg"),"bat",ch[2]);$("b-d").textContent=ch[0];pill($("b-p"),ch[1],ch[2]);
+  const ws=wifiSt(S.wifi),ss=slackSt(S.slack),os=otaSt(S.ota);
+  const T=[["bt","Teléfono",bleText(),phoneOn()?["Conectado",C.ok]:["Sin teléfono",C.faint],4],["wifi","WiFi",S.wifi.ssid||"Sin red",ws,3],["hash","Slack directo",S.slack.en?"Por WiFi":"Desde el teléfono",ss,3],["sys","Firmware","Versión "+S.fw,os,4]];
+  $("tiles").innerHTML=T.map(t=>`<div class="card tile tap" onclick="go(${t[4]})"><div class="row"><div class="badge" style="color:${t[3][1]===C.faint?C.mut:t[3][1]};background:${t[3][1]}26">${ic(t[0])}</div><span class="grow"></span><span style="color:${C.faint}">${ic("chev",20)}</span></div><span class="grow"></span><div class="mut xs">${t[1]}</div><div class="v">${esc(t[2])}</div><div><span class="pill" style="color:${t[3][1]};background:${t[3][1]}22">${esc(t[3][0])}</span></div></div>`).join("");
+  badge($("q-b"),"moon",S.quiet_en?C.acc2:C.faint);
+  $("q-d").textContent=S.quiet_en?`De ${two(S.quiet_start)}:00 a ${two(S.quiet_end)}:00 · solo luz`:"Desactivado";$("q-t").textContent=S.time||"--:--";
+  // apps
+  $("apps").innerHTML=S.rules.map((r,i)=>{const a=APPS[r.key]||[r.key,"apps",""];
+    return`<div class="card"><div class="app${r.en?"":" off"}" onclick="openApp(${i})"><div class="orb" style="width:48px;height:48px;background:#${r.color};box-shadow:0 0 18px #${r.color}88">${ic(a[1])}</div>
+    <div class="grow"><div class="title">${esc(a[0])}</div><div class="mut sm">${r.en?rname(r)+" · "+esc(a[2]):"No avisa"}</div></div>
+    <label class="sw" onclick="event.stopPropagation()"><input type="checkbox" ${r.en?"checked":""} onchange="setv('${r.key}_en',+this.checked,this.checked?'${esc(a[0])} avisará':'${esc(a[0])} no avisará')"><span></span></label></div></div>`}).join("");
+  if(!force&&busy())return;
+  // alerts
+  for(const k of ["brightness","volume","vib"]){$(k).value=S[k];rv($(k))}
+  for(const k of ["sound","vibrate","quiet_en","auto_update","wifi_en","slack_en"])$(k).checked=k==="wifi_en"?S.wifi.en!==false:k==="slack_en"?S.slack.en:S[k];
+  $("quiet_start").value=S.quiet_start;$("quiet_end").value=S.quiet_end;badge($("qb2"),"moon",S.quiet_en?C.acc2:C.faint);
+  const a=S.quiet_start,b=S.quiet_end,seg=(x,y)=>`<i style="left:${x/24*100}%;width:${(y-x)/24*100}%;opacity:${S.quiet_en?1:.3}"></i>`;
+  let d=a<b?seg(a,b):a>b?seg(a,24)+seg(0,b):"";
+  if(S.time){const[h,m]=S.time.split(":").map(Number);d+=`<b style="left:${(h+m/60)/24*100}%"></b>`}
+  $("day").innerHTML=d;$("clock").textContent="Hora de la placa: "+(S.time||"sin hora");
+  for(const id of ["out_j2","out_tp4"])$(id).querySelectorAll("button").forEach(x=>x.classList.toggle("on",x.dataset.v===S[id]));
+  // network
+  const w=S.wifi,won=w.en!==false;
+  badge($("w-sb"),"wifi",won?C.ok:C.faint);$("w-sd").textContent=won?"Apágalo para que la batería dure más":"Apagado para ahorrar batería. Sin Slack directo ni actualizaciones";
+  $("wifi_en").parentNode.style.display=("en" in w)?"":"none";
+  badge($("w-b"),"wifi",w.ssid?ws[1]:C.mut);$("w-n").textContent=w.ssid||"Sin configurar";pill($("w-p"),ws[0],ws[1]);
+  $("w-ip").textContent=w.ip?"IP "+w.ip:"";$("w-err").style.display=w.state==="failed"?"":"none";
+  const lv=w.state!=="connected"?0:w.rssi>-55?4:w.rssi>-65?3:w.rssi>-75?2:1;
+  $("w-bars").innerHTML=w.state==="connected"?[6,10,14,18].map((h,i)=>`<i style="height:${h}px;background:${i<lv?C.ok:"#ffffff22"}"></i>`).join(""):"";
+  $("w-btn").textContent=w.ssid?"Cambiar red":"Configurar WiFi";$("w-forget").style.display=w.ssid?"":"none";
+  const s=S.slack;pill($("s-p"),ss[0],ss[1]);$("s-tok").textContent=s.token_set?"Cambiar token":"Añadir token";
+  $("s-err").style.display=s.state==="auth_error"?"":"none";
+  $("s-err").textContent=s.error==="missing_scope"?"Al token le falta el permiso connections:write. Genera otro con ese permiso.":"Slack rechazó el token. Comprueba que empieza por xapp- y que no está revocado.";
+  $("s-note").style.display=s.en&&s.state==="connected"?"":"none";
+  // system
+  const o=S.ota,prog=o.state==="downloading"?o.progress:o.state==="up_to_date"?100:0;
+  $("o-arc").style.strokeDashoffset=97.4*(1-prog/100);$("o-c").textContent=o.state==="downloading"?o.progress+"%":o.state==="up_to_date"?"✓":"v"+S.fw;
+  $("o-v").textContent="Versión "+S.fw;$("o-s").textContent=os[0]+(o.error?" · "+(o.error==="no home WiFi connection"?"la placa no tiene WiFi de casa":o.error==="no release published"?"todavía no hay versiones":o.error):"");$("o-s").style.color=os[1];
+  $("o-inst").disabled=o.state!=="available";$("o-inst").textContent=o.state==="available"?"Instalar "+o.latest:"Instalar";
+  $("p-d").textContent=bleText()+" · "+S.bonds+" emparejado"+(S.bonds==1?"":"s");
+  $("ap-i").textContent=`Red "${S.ap_ssid}" ${S.ap_open?"abierta (sin contraseña)":"protegida con contraseña"}. Se aplica al volver a abrir el portal.`;
+  $("ap_open").checked=S.ap_open;
+  $("d-i").textContent=`Firmware ${S.fw} · DSD_DeepPulse_ESP v1.0 rev.A`;
+}
+async function load(){try{const r=await fetch("/api/state",{cache:"no-store"});S=await r.json();$("off").style.display="none";render()}catch(e){$("off").style.display="block"}}
 
-const WIFI={off:"Apagado",connecting:"Conectando…",connected:"Conectado",failed:"No conecta (revisa la contraseña)"};
-const SLACK={off:"Apagado",connecting:"Conectando…",connected:"Conectado",auth_error:"Token no válido",error:"Error, reintentando"};
-const OTA={idle:"—",checking:"Buscando…",up_to_date:"Al día",available:"Hay una versión nueva",downloading:"Descargando…",rebooting:"Reiniciando…",error:"Error"};
-function status(){
-  $("fw").textContent="Firmware "+S.fw+" · "+S.ap_ssid;
-  const ble=S.ble.startsWith("iPhone")||S.ble.startsWith("Android");
-  chip("c-ble",ble?"ok":(S.bonds?"warn":""),ble?S.ble.split(" ")[0]:"Teléfono");
-  const w=S.wifi.state;chip("c-wifi",w==="connected"?"ok":w==="failed"?"bad":w==="connecting"?"warn":"",w==="connected"?"WiFi "+S.wifi.rssi+" dBm":"WiFi");
-  const s=S.slack.state;chip("c-slack",s==="connected"?"ok":s==="auth_error"||s==="error"?"bad":s==="connecting"?"warn":"","Slack");
-  chip("c-chg",S.charger==="CHARGING"?"warn":S.charger==="COMPLETE"?"ok":"",S.charger==="CHARGING"?"Cargando":S.charger==="COMPLETE"?"Cargada":"Batería");
-  chip("c-time",S.time?(S.quiet_now?"warn":"ok"):"bad",S.time?(S.time+(S.quiet_now?" silencio":"")):"Sin hora");
-  $("wifi-st").textContent=(WIFI[w]||w)+(S.wifi.ip?" · "+S.wifi.ip:"");
-  $("slack-st").textContent=(SLACK[s]||s)+(S.slack.error?" ("+S.slack.error+")":"");
-  const o=S.ota;$("u-cur").textContent=o.current;$("u-last").textContent=o.latest||"—";
-  $("u-st").textContent=(OTA[o.state]||o.state)+(o.error?" · "+o.error:"")+(o.state==="downloading"?" "+o.progress+"%":"");
-  $("u-bar").style.display=o.state==="downloading"?"block":"none";$("u-bar").firstElementChild.style.width=o.progress+"%";
-  $("s-ble").textContent=S.ble;$("s-bonds").textContent=S.bonds;$("s-fw").textContent=S.fw;$("s-chg").textContent=S.charger;
-  $("ap-info").textContent="Red \""+S.ap_ssid+"\" "+(S.ap_open?"abierta (sin contraseña)":"protegida con contraseña")+"."}
+// ------------------------------------------------------------------ sheets
+function openSheet(html){$("sheet").innerHTML=html;$("ov").classList.add("on");sheetOpen=true}
+function closeSheet(){$("ov").classList.remove("on");sheetOpen=false;render()}
+let E=null;
+function openApp(i){const r=S.rules[i],a=APPS[r.key]||[r.key,"apps",""];E={...r};
+  openSheet(`<h4>${esc(a[0])}</h4><div class="mut sm">${esc(a[2])}</div>
+  <div class="prev"><div class="orb" id="e-orb" style="width:96px;height:96px">${ic(a[1],40)}</div></div>
+  <div class="lbl">Color</div><div class="pal" id="e-pal"></div>
+  <div class="lbl">Ritmo</div><div class="rh" id="e-rh"></div>
+  <div class="lbl">Ajuste fino</div><div id="e-st"></div>
+  <div class="btns"><button class="btn out" onclick="testEdit()">${ic("play")}Probar</button><button class="btn" style="flex:2" onclick="saveEdit()">Guardar</button></div>`);
+  drawEdit();blink()}
+function drawEdit(){
+  $("e-pal").innerHTML=PAL.map(c=>`<button style="background:#${c}" class="${c===E.color?"on":""}" onclick="E.color='${c}';drawEdit()"></button>`).join("")+`<label title="Otro color"><input type="color" value="#${E.color}" oninput="E.color=this.value.slice(1);drawEdit()"></label>`;
+  $("e-rh").innerHTML=RH.map((x,i)=>`<button class="${rname(E)===x[0]?"on":""}" onclick="pickRh(${i})"><b>${x[0]}</b><small>${x[1]}</small></button>`).join("");
+  const F=[["beeps","Pitidos",1,10,1,""],["on","Duración",20,2000,10," ms"],["gap","Pausa",20,2000,10," ms"],["rep","Repeticiones",1,5,1,""]];
+  $("e-st").innerHTML=F.map(f=>`<div class="step"><span>${f[1]}</span><div><button onclick="stepE('${f[0]}',-1,${f[2]},${f[3]},${f[4]})">−</button><output>${E[f[0]]}${f[5]}</output><button onclick="stepE('${f[0]}',1,${f[2]},${f[3]},${f[4]})">+</button></div></div>`).join("");
+  glow($("e-orb"),E.color,true)}
+function pickRh(i){const x=RH[i];E.beeps=x[2];E.on=x[3];E.gap=x[4];E.rep=x[5];drawEdit();blink()}
+function stepE(k,d,lo,hi,st){const big=(k==="on"||k==="gap")&&E[k]>=200?50:st;E[k]=Math.min(hi,Math.max(lo,E[k]+d*big));drawEdit()}
+let bt=null;
+function blink(){clearTimeout(bt);let n=0;const tot=E.beeps*E.rep,o=$("e-orb");
+  const step=()=>{if(!sheetOpen||!o.isConnected)return;if(n>=tot){glow(o,E.color,true);return}
+    glow(o,E.color,true);o.style.filter="brightness(1.6)";bt=setTimeout(()=>{o.style.filter="brightness(.45)";n++;bt=setTimeout(step,n%E.beeps===0?Math.max(E.gap,400):E.gap)},E.on)};step()}
+function editArgs(){const k=E.key;return enc({[k+"_color"]:E.color,[k+"_beeps"]:E.beeps,[k+"_on"]:E.on,[k+"_gap"]:E.gap,[k+"_rep"]:E.rep})}
+async function testEdit(){blink();if(await send("set",editArgs()))send("test","rule="+E.key,"Mira tu DeepPulse ✨")}
+async function saveEdit(){const r=S.rules.find(x=>x.key===E.key);Object.assign(r,E);if(await send("set",editArgs(),"Guardado"))closeSheet()}
+function testFirst(){const on=S.rules.filter(r=>r.en);send("test","rule="+(on[0]?on[0].key:"other"),"Mira tu DeepPulse ✨")}
 
-async function load(){try{const r=await fetch("/api/state",{cache:"no-store"});S=await r.json();if(!rulesDrawn)fillForm();status()}catch(e){}}
+function openWifi(){openSheet(`<h4>WiFi de casa</h4><div class="mut sm">DeepPulse solo se conecta a redes de 2,4 GHz.</div>
+  <div class="lbl">Redes cercanas</div><div id="nets"><div class="mut sm">Buscando…</div></div>
+  <div class="lbl">Red</div><input type="text" id="n-ssid" maxlength="32" value="${esc(S.wifi.ssid)}" placeholder="Nombre de la red" autocomplete="off">
+  <div class="pw" style="margin-top:10px"><input type="password" id="n-pass" maxlength="64" placeholder="${S.wifi.pass_set?"Contraseña (sin cambios)":"Contraseña"}" autocomplete="new-password"><button onclick="peek(this)">Ver</button></div>
+  <div class="btns"><button class="btn out" onclick="scan()">Buscar otra vez</button><button class="btn" style="flex:2" onclick="saveWifi()">Conectar</button></div>`);scan()}
+async function scan(){const box=$("nets");if(!box)return;box.innerHTML='<div class="mut sm">Buscando…</div>';const j=await send("scan","");if(!j||!$("nets"))return;
+  box.innerHTML=j.networks.length?"":'<div class="mut sm">No se encontraron redes</div>';
+  for(const n of j.networks){const lv=n.rssi>-55?4:n.rssi>-65?3:n.rssi>-75?2:1,d=document.createElement("div");d.className="net";
+    d.innerHTML=`<span style="color:${C.ok}">${ic("wifi",20)}</span><span class="grow"></span><span class="mut xs">${n.open?"abierta":"🔒"}</span><span class="bars">${[6,10,14,18].map((h,i)=>`<i style="height:${h}px;background:${i<lv?C.ok:"#ffffff22"}"></i>`).join("")}</span>`;
+    d.children[1].textContent=n.ssid;d.onclick=()=>{$("n-ssid").value=n.ssid;$("n-pass").focus()};box.appendChild(d)}}
+async function saveWifi(){const o={wifi_ssid:$("n-ssid").value.trim()},p=$("n-pass").value;if(p)o.wifi_pass=p;
+  if(!o.wifi_ssid){toast("Escribe o elige una red",1);return}
+  if(S.wifi.en===false)o.wifi_en=1;
+  if(await send("set",enc(o),S.auto_update||S.slack.en?"Guardado, conectando…":"Guardado. Activa Slack o las actualizaciones para usarla"))closeSheet()}
+function forgetWifi(){if(confirm(`¿Olvidar la red "${S.wifi.ssid}"? Slack directo y las actualizaciones dejarán de funcionar.`))setv("wifi_ssid","","Red olvidada")}
+function slackSwitch(el){const v=el.checked;
+  if(v&&!S.wifi.ssid){el.checked=false;toast("Primero configura el WiFi de casa",1);return}
+  if(v&&S.wifi.en===false){el.checked=false;toast("Primero enciende el WiFi",1);return}
+  if(v&&!S.slack.token_set){el.checked=false;openToken(true);return}
+  setv("slack_en",+v)}
+let tokEnable=false;
+function openToken(en){tokEnable=!!en;openSheet(`<h4>Token de Slack</h4><div class="mut sm">Así DeepPulse recibe tus mensajes directos de Slack por WiFi. Solo lee quién escribe y el tipo de canal, nunca el contenido.</div>
+  <div class="stepn"><b>1</b><div>En <b>api.slack.com/apps</b> pulsa <b>Create New App › From a manifest</b>, elige tu espacio de trabajo y pega esto:<div class="code" id="mf" style="margin-top:8px"></div><button class="btn txt" onclick="copyMf()">Copiar manifiesto</button></div></div>
+  <div class="stepn"><b>2</b><div>Pulsa <b>Install to Workspace</b>. Sin instalar la app no llega ningún mensaje.</div></div>
+  <div class="stepn"><b>3</b><div>En <b>Basic Information › App-Level Tokens</b> crea un token con el permiso <b>connections:write</b> y pégalo aquí. Empieza por <b>xapp-</b>.</div></div>
+  <div class="pw"><input type="password" id="t-val" maxlength="160" placeholder="xapp-…" autocomplete="off"><button onclick="peek(this)">Ver</button></div>
+  <div class="err" id="t-err" style="display:none"></div>
+  <div class="btns">${S.slack.token_set?'<button class="btn bad" onclick="delToken()">Borrar</button>':""}<button class="btn" style="flex:2" onclick="saveToken()">Guardar token</button></div>`);$("mf").textContent=MANIFEST}
+function copyMf(){const ok=()=>toast("Manifiesto copiado");
+  if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(MANIFEST).then(ok);
+  else{const t=document.createElement("textarea");t.value=MANIFEST;document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){toast("Mantén pulsado el texto para copiarlo",1)}t.remove()}}
+async function saveToken(){const v=$("t-val").value.trim(),e=$("t-err");e.style.display="";
+  if(/^(xoxe\.|xoxp-|xoxb-)/.test(v)){e.textContent="Ese es un token de usuario o de bot. Hace falta el token de app (App-Level Token), que empieza por xapp-.";return}
+  if(!v.startsWith("xapp-")){e.textContent="El token tiene que empezar por xapp-.";return}
+  const o={slack_token:v};if(tokEnable)o.slack_en=1;
+  if(await send("set",enc(o),"Token guardado")){S.slack.token_set=true;if(tokEnable)S.slack.en=true;closeSheet()}}
+async function delToken(){if(!confirm("¿Borrar el token de Slack? Slack directo se apagará."))return;
+  if(await send("set",enc({slack_token:"",slack_en:0}),"Token borrado")){S.slack.token_set=false;S.slack.en=false;closeSheet()}}
+function peek(b){const i=b.previousElementSibling;i.type=i.type==="password"?"text":"password";b.textContent=i.type==="password"?"Ver":"Ocultar"}
 
-function saveOut(){send("set",enc({brightness:$("brightness").value,sound:b($("sound").checked),volume:$("volume").value,vibrate:b($("vibrate").checked),vib:$("vib").value,out_j2:$("out_j2").value,out_tp4:$("out_tp4").value}),"Guardado")}
-function saveQuiet(){send("set",enc({quiet_en:b($("quiet_en").checked),quiet_start:$("quiet_start").value,quiet_end:$("quiet_end").value}),"Horario guardado")}
-function saveWifi(){const o={wifi_ssid:$("wifi_ssid").value.trim()};if($("wifi_pass").value)o.wifi_pass=$("wifi_pass").value;
-  if(o.wifi_ssid&&!S.auto_update&&!$("slack_en").checked)toast("Guardado. Activa Slack o las actualizaciones para usarla");
-  send("set",enc(o),"WiFi guardado, conectando…").then(()=>$("wifi_pass").value="")}
-function forgetWifi(){if(confirm("¿Olvidar la red WiFi de casa?"))send("set","wifi_ssid=","Red olvidada")}
-function saveSlack(){const o={slack_en:b($("slack_en").checked)};const t=$("slack_token").value.trim();if(t)o.slack_token=t;
-  if(o.slack_en&&!S.wifi.ssid){toast("Primero configura el WiFi de casa",true);return}
-  send("set",enc(o),"Slack guardado").then(()=>$("slack_token").value="")}
-function saveAp(){const o={ap_open:b($("ap_open").checked)};if($("ap_pass").value)o.ap_pass=$("ap_pass").value;
+// ------------------------------------------------------------------ system
+function saveAp(){const o={ap_open:+$("ap_open").checked},p=$("ap_pass").value;if(p){if(p.length<8){toast("La contraseña necesita 8 caracteres o más",1);return}o.ap_pass=p}
   send("set",enc(o),"Guardado. Se aplica al volver a abrir el portal").then(()=>$("ap_pass").value="")}
-async function scan(){$("b-scan").disabled=true;$("b-scan").textContent="…";const j=await send("scan","");$("b-scan").disabled=false;$("b-scan").textContent="Buscar";
-  if(!j)return;const box=$("nets");box.innerHTML="";box.style.display="block";
-  if(!j.networks.length)box.innerHTML="<div>No se encontraron redes</div>";
-  for(const n of j.networks){const d=document.createElement("div");d.innerHTML=`<span></span><span style="color:var(--mut)">${n.open?"abierta · ":""}${n.rssi} dBm</span>`;
-    d.firstChild.textContent=n.ssid;d.onclick=()=>{$("wifi_ssid").value=n.ssid;box.style.display="none";$("wifi_pass").focus()};box.appendChild(d)}}
-function install(){if(confirm("¿Instalar la última versión ahora? La placa se reiniciará."))send("ota_install","","Instalando…")}
-function forget(){if(confirm("Se borrarán los teléfonos emparejados. En el iPhone, olvida también DeepPulse en Ajustes > Bluetooth."))send("forget","","Teléfonos olvidados")}
+function install(){if(confirm(`¿Instalar la versión ${S.ota.latest}? La placa se reiniciará.`))send("ota_install","","Instalando…")}
+function forget(){if(confirm("Se borrarán los teléfonos emparejados. En el iPhone, olvida también DeepPulse en Ajustes › Bluetooth."))send("forget","","Teléfonos olvidados")}
 function reboot(){if(confirm("¿Reiniciar DeepPulse?"))send("reboot","","Reiniciando…")}
-function exitPortal(){send("portal_exit","","Portal cerrado. Ya puedes salir de esta red.")}
+function exitPortal(){if(confirm("¿Cerrar el portal? La placa apagará esta red WiFi."))send("portal_exit","","Portal cerrado. Ya puedes salir de esta red.")}
 function syncTime(manual){const n=new Date();send("time",enc({epoch:Math.floor(n.getTime()/1000),tz:-n.getTimezoneOffset()}),manual?"Hora actualizada":null)}
 
-load().then(()=>syncTime(false));setInterval(load,3000);
+load().then(()=>syncTime(false));setInterval(()=>{if(!document.hidden)load()},3000);
 </script>
 </body>
 </html>

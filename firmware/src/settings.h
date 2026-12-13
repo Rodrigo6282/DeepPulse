@@ -35,6 +35,7 @@ typedef struct {
     char ap_pass[SETTINGS_AP_PASS_MAX + 1];   /* empty = open network */
     /* Internet features */
     bool auto_update;           /* OTA: check GitHub releases and install */
+    bool wifi_en;               /* home WiFi allowed; off = longer battery life */
     bool slack_en;              /* Slack direct (Socket Mode), off by default */
     char wifi_ssid[SETTINGS_WIFI_SSID_MAX + 1];
     char wifi_pass[SETTINGS_WIFI_PASS_MAX + 1];

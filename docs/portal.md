@@ -14,16 +14,17 @@
 El Bluetooth sigue funcionando todo el tiempo. El WiFi del portal solo está encendido mientras está abierto. Si hay WiFi de casa configurado y Slack directo o las actualizaciones están activados, la placa también queda conectada a esa red (modo AP + STA).
 
 ## Secciones
+El portal tiene el mismo diseño y las mismas pestañas que la app (barra inferior):
+
 | Pestaña | Qué se configura |
 |---|---|
-| Apps | Para cada regla (Llamadas, WhatsApp, Slack, Discord, Messenger, Otras apps): activar o desactivar, color, pitidos, duración, pausa y repeticiones. «Probar» guarda la regla y la reproduce. |
-| Luz y aviso | Brillo del LED; sonido y volumen; vibración e intensidad; qué hay conectado en J2 y en TP4 (buzzer, motor o nada) |
-| Silencio | Horario de silencio (solo LED) y botón para poner la hora del teléfono |
-| WiFi y Slack | WiFi de casa (con búsqueda de redes) y Slack directo con token `xapp-` (ver [`slack.md`](slack.md)) |
-| Actualizar | Versión instalada y última publicada, actualización automática, buscar e instalar ([`ota.md`](ota.md)) |
-| Sistema | Teléfonos emparejados, contraseña de la red del portal, reiniciar, cerrar el portal |
+| Inicio | Estado general: apps que avisan, «Probar aviso», batería (estado del cargador; rev.A no mide el %), teléfono, WiFi, Slack, firmware y horario de silencio |
+| Apps | Activar o desactivar cada regla (Llamadas, WhatsApp, Slack, Discord, Messenger, Otras apps). Al tocarla: color (paleta o libre), ritmo (Suave, Doble, Triple, Largo, Insistente) y ajuste fino de pitidos, duración, pausa y repeticiones. «Probar» guarda la regla y la reproduce |
+| Aviso | Brillo del LED; sonido y volumen; vibración e intensidad; horario de silencio con barra de 24 h y «Poner en hora»; qué hay conectado en J2 y en TP4 |
+| Conexión | Interruptor del WiFi (apagarlo alarga la batería), WiFi de casa con búsqueda de redes, Slack directo con token `xapp-` (ver [`slack.md`](slack.md)) |
+| Sistema | Actualizaciones ([`ota.md`](ota.md)), teléfonos emparejados, contraseña de la red del portal, reiniciar, cerrar el portal |
 
-Arriba se ve siempre el estado: teléfono, WiFi, Slack, batería y hora. Se actualiza cada 3 s. Cada sección se guarda por separado y solo envía sus propios campos. Todo queda en NVS y sobrevive a reinicios.
+El estado se actualiza cada 3 s. Los interruptores, deslizadores y selectores se guardan al momento; el editor de cada app, el WiFi, el token y la contraseña del portal tienen su propio botón. Todo queda en NVS y sobrevive a reinicios.
 
 ## Hora
 La placa no tiene reloj con batería. Recibe la hora:

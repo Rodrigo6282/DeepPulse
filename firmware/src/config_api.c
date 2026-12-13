@@ -121,8 +121,8 @@ static size_t state_json(char *buf, size_t cap)
     OUT("\"quiet_en\":%s,\"quiet_start\":%u,\"quiet_end\":%u,\"tz\":%d,\"ap_open\":%s,",
         st->quiet_en ? "true" : "false", st->quiet_start, st->quiet_end, st->tz_offset_min,
         strlen(st->ap_pass) < 8 ? "true" : "false");
-    OUT("\"wifi\":{\"ssid\":\"%s\",\"pass_set\":%s,\"state\":\"%s\",\"ip\":\"%s\",\"rssi\":%d},",
-        ssid, st->wifi_pass[0] ? "true" : "false", net_sta_state_str(net_sta_state()), ip, net_sta_rssi());
+    OUT("\"wifi\":{\"en\":%s,\"ssid\":\"%s\",\"pass_set\":%s,\"state\":\"%s\",\"ip\":\"%s\",\"rssi\":%d},",
+        st->wifi_en ? "true" : "false", ssid, st->wifi_pass[0] ? "true" : "false", net_sta_state_str(net_sta_state()), ip, net_sta_rssi());
     OUT("\"slack\":{\"en\":%s,\"token_set\":%s,\"state\":\"%s\",\"error\":\"%s\"},",
         st->slack_en ? "true" : "false", st->slack_token[0] ? "true" : "false", slack_state_str(slack_state()),
         slack_err);
@@ -209,6 +209,7 @@ static size_t cmd_set(const char *args, char *resp, size_t n)
     SET_INT("tz", -720, 840, tz_offset_min, "zona horaria")
     SET_INT("auto_update", 0, 1, auto_update, "actualización automática")
     SET_INT("slack_en", 0, 1, slack_en, "Slack")
+    SET_INT("wifi_en", 0, 1, wifi_en, "WiFi")
 #undef SET_INT
 
     out_type_t t;
@@ -270,7 +271,8 @@ static size_t cmd_set(const char *args, char *resp, size_t n)
 
     bool outputs_changed = next.out_j2 != st->out_j2 || next.out_tp4 != st->out_tp4;
     bool net_changed = strcmp(next.wifi_ssid, st->wifi_ssid) || strcmp(next.wifi_pass, st->wifi_pass) ||
-                       next.slack_en != st->slack_en || next.auto_update != st->auto_update;
+                       next.slack_en != st->slack_en || next.auto_update != st->auto_update ||
+                       next.wifi_en != st->wifi_en;
     bool slack_changed = next.slack_en != st->slack_en || strcmp(next.slack_token, st->slack_token);
 
     *st = next;

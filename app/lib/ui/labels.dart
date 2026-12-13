@@ -67,6 +67,7 @@ class StatusText {
 }
 
 StatusText wifiStatus(Map<String, dynamic> w) {
+  if (w['en'] == false) return const StatusText('Apagado', DpColors.faint);
   if ((w['ssid'] as String).isEmpty) return const StatusText('Sin configurar', DpColors.faint);
   return switch (w['state']) {
     'connected' => const StatusText('Conectado', DpColors.ok),
