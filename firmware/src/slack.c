@@ -169,6 +169,7 @@ static void handle_message(esp_transport_handle_t ws, char *msg, size_t len)
         int n = snprintf(ack, sizeof(ack), "{\"envelope_id\":\"%s\"}", env);
         esp_transport_ws_send_raw(ws, WS_TRANSPORT_OPCODES_TEXT | WS_TRANSPORT_OPCODES_FIN, ack, n, 5000);
     }
+    ESP_LOGI(TAG, "envelope %s", type[0] ? type : "?");
     if (strcmp(type, "events_api") != 0) {
         return;   /* slash commands, interactivity: ack only */
     }
@@ -180,18 +181,21 @@ static void handle_message(esp_transport_handle_t ws, char *msg, size_t len)
     jsonq_str(msg, len, "payload.authorizations.0.user_id", s_self_user, sizeof(s_self_user));
 
     if (strcmp(ev_type, "message") != 0 && strcmp(ev_type, "app_mention") != 0) {
-        ESP_LOGD(TAG, "ignored event %s", ev_type);
+        ESP_LOGI(TAG, "ignored event %s", ev_type);
         return;
     }
     if (jsonq_has(msg, len, "payload.event.bot_id")) {
+        ESP_LOGI(TAG, "ignored: from a bot");
         return;
     }
     char subtype[24] = "";
     if (jsonq_str(msg, len, "payload.event.subtype", subtype, sizeof(subtype)) &&
         strcmp(subtype, "thread_broadcast") != 0 && strcmp(subtype, "file_share") != 0) {
+        ESP_LOGI(TAG, "ignored: subtype %s", subtype);
         return;   /* edits, deletions, joins... */
     }
     if (user[0] && s_self_user[0] && !strcmp(user, s_self_user)) {
+        ESP_LOGI(TAG, "ignored: sent by the user");
         return;   /* sent by the user from another device */
     }
     ESP_LOGI(TAG, "%s (%s)", ev_type, chan_type[0] ? chan_type : "-");

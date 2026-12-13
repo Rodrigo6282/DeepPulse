@@ -5,6 +5,29 @@ Es **opcional y viene desactivado**. Con Slack directo, la placa recibe los mens
 Sin Slack directo, los avisos de Slack siguen llegando desde el teléfono por BLE, igual que los de cualquier otra app.
 
 ## 1. Crear la app de Slack (una sola vez, desde un ordenador)
+
+### Opción rápida: con un manifiesto
+1. En https://api.slack.com/apps, pulsa **Create an App** → **Paste a manifest** (o *From a manifest*), elige tu espacio de trabajo y pega este JSON:
+   ```json
+   {
+     "display_information": { "name": "DeepPulse" },
+     "oauth_config": {
+       "scopes": { "user": ["im:history", "mpim:history"] }
+     },
+     "settings": {
+       "event_subscriptions": { "user_events": ["message.im", "message.mpim"] },
+       "socket_mode_enabled": true,
+       "org_deploy_enabled": false,
+       "token_rotation_enabled": false
+     }
+   }
+   ```
+2. **Install App** → *Install to Workspace* y acepta. **Sin este paso la placa se conecta, pero Slack no le envía ningún mensaje.**
+3. **Basic Information** → **App-Level Tokens** → *Generate Token and Scopes*, con el permiso `connections:write`. Copia el token `xapp-…`. Deja *Token rotation* apagado: con rotación el token caduca y la placa deja de conectar.
+
+No confundas este token con otros que da Slack: el *User OAuth Token* (`xoxp-…`) y los *App Configuration Tokens* (`xoxe.xoxp-…`) no sirven para la placa.
+
+### Opción manual
 1. Entra en https://api.slack.com/apps → **Create New App** → **From scratch**. Ponle un nombre (por ejemplo «DeepPulse») y elige tu espacio de trabajo.
 2. **Socket Mode** → actívalo. Slack pide crear un *App-Level Token*: llámalo «deeppulse», dale el permiso `connections:write` y genéralo. Copia el token, que empieza por **`xapp-`**.
 3. **OAuth & Permissions** → *User Token Scopes*. Añade:
@@ -43,7 +66,7 @@ El firmware solo lee del evento su tipo, el usuario que lo envía, si viene de u
 |---|---|
 | `Token no válido` (`invalid_auth`, `not_allowed_token_type`) | El token no es el de nivel de app (`xapp-`) o se revocó. Genera otro en *Basic Information → App-Level Tokens*. |
 | `Token no válido` (`missing_scope`) | Es un token `xapp-`, pero le falta el permiso `connections:write`. En *Basic Information → App-Level Tokens*, genera otro token con ese permiso. |
-| Conectado, pero no llega ningún aviso | Faltan las suscripciones de usuario (paso 4) o no se reinstaló la app tras añadirlas. |
+| Conectado, pero no llega ningún aviso | La app no está instalada (*Install App* → *Install to Workspace*), faltan las suscripciones de usuario o no se reinstaló la app tras añadirlas. En la consola no aparece ninguna línea `slack: envelope`. |
 | `Error, reintentando` | No hay internet, o Slack no responde. La placa reintenta sola, esperando de 5 s a 5 min. |
 | WiFi `No conecta` | La contraseña es incorrecta o la red es de 5 GHz. |
 
