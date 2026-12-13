@@ -1,0 +1,52 @@
+name: app
+
+# Builds the Flutter companion app (Android APK) on GitHub's runners.
+# The repo only keeps the app's own sources (lib/, pubspec.yaml and the
+# hand-written Android/iOS files); `flutter create` fills in the rest of the
+# platform scaffolding here and never overwrites files that already exist.
+on:
+  push:
+    branches: [main]
+    paths: ['app/**', '.github/workflows/app.yml']
+  pull_request:
+    paths: ['app/**', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Generate platform scaffolding
+        run: |
+          flutter create --org dev.dsd --project-name deeppulse --platforms=android,ios .
+          # The template's counter-app test does not match this app.
+          rm -f test/widget_test.dart
+
+      - run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Build debug APK
+        run: flutter build apk --debug
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deeppulse-app-debug-apk
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 30
