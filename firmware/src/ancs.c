@@ -332,7 +332,8 @@ static void handle_data_source(const uint8_t *p, uint16_t len)
 
 bool ancs_on_notify_rx(uint16_t conn_handle, uint16_t attr_handle, struct os_mbuf *om)
 {
-    if (!s.ready || om == NULL || (attr_handle != s.ns_val && attr_handle != s.ds_val)) {
+    if (!s.ready || om == NULL || conn_handle != s.conn ||
+        (attr_handle != s.ns_val && attr_handle != s.ds_val)) {
         return false;
     }
     uint8_t buf[DS_BUF_SIZE];

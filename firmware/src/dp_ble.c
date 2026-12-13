@@ -44,14 +44,58 @@ static const ble_uuid128_t UUID_DP_RESP   = DP_UUID(0x05);
 
 #define CTRL_REQ_MAX 512   /* longer requests: split "set" into several */
 
+/* One slot per connected phone: an iPhone (ANCS) and an Android phone
+ * (companion app) can be connected at the same time. */
+#define MAX_PEERS MYNEWT_VAL(BLE_MAX_CONNECTIONS)
+
+typedef struct {
+    uint16_t conn;          /* BLE_HS_CONN_HANDLE_NONE = free slot */
+    dp_peer_t peer;
+    bool encrypted;
+} peer_slot_t;
+
+typedef struct {
+    char *req;              /* freed by the worker */
+    uint16_t conn;          /* the answer goes back to this link */
+} ctrl_item_t;
+
 static uint8_t s_own_addr_type;
-static volatile uint16_t s_conn = BLE_HS_CONN_HANDLE_NONE;
-static volatile dp_peer_t s_peer = DP_PEER_NONE;
-static volatile bool s_encrypted;
+static peer_slot_t s_slots[MAX_PEERS];
+/* ANCS supports one session: the link it runs on, or NONE. */
+static uint16_t s_ancs_conn = BLE_HS_CONN_HANDLE_NONE;
 static uint16_t s_resp_handle;
-static QueueHandle_t s_ctrl_q;   /* char* requests, freed by the worker */
+static QueueHandle_t s_ctrl_q;
 
 static void advertise(void);
+
+static peer_slot_t *slot_find(uint16_t conn)
+{
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn == conn && conn != BLE_HS_CONN_HANDLE_NONE) {
+            return &s_slots[i];
+        }
+    }
+    return NULL;
+}
+
+static int slots_used(void)
+{
+    int n = 0;
+    for (int i = 0; i < MAX_PEERS; i++) {
+        n += s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE;
+    }
+    return n;
+}
+
+/* Starts ANCS discovery on [sl] if no other link holds the ANCS session. */
+static void ancs_try_start(peer_slot_t *sl)
+{
+    if (s_ancs_conn != BLE_HS_CONN_HANDLE_NONE || !sl->encrypted || sl->peer != DP_PEER_PENDING) {
+        return;
+    }
+    s_ancs_conn = sl->conn;
+    ancs_start(sl->conn);
+}
 
 /* ------------------------------------------------------------------ GATT server */
 static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *ctxt, void *arg)
@@ -75,7 +119,10 @@ static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *
             return BLE_ATT_ERR_REQ_NOT_SUPPORTED;
         }
         buf[len] = '\0';
-        s_peer = DP_PEER_ANDROID;
+        peer_slot_t *sl = slot_find(conn);
+        if (sl && sl->peer != DP_PEER_IOS) {
+            sl->peer = DP_PEER_ANDROID;
+        }
         if (buf[1] == 0) {
             notify_post((const char *)&buf[3], buf[2], NOTIFY_SRC_ANDROID);
         }
@@ -86,15 +133,15 @@ static int dp_access(uint16_t conn, uint16_t attr, struct ble_gatt_access_ctxt *
         if (len == 0 || len > CTRL_REQ_MAX) {
             return BLE_ATT_ERR_INVALID_ATTR_VALUE_LEN;
         }
-        char *req = malloc(len + 1);
-        if (!req) {
+        ctrl_item_t it = { .req = malloc(len + 1), .conn = conn };
+        if (!it.req) {
             return BLE_ATT_ERR_INSUFFICIENT_RES;
         }
         uint16_t got = 0;
-        ble_hs_mbuf_to_flat(ctxt->om, req, len, &got);
-        req[got] = '\0';
-        if (xQueueSend(s_ctrl_q, &req, 0) != pdTRUE) {
-            free(req);
+        ble_hs_mbuf_to_flat(ctxt->om, it.req, len, &got);
+        it.req[got] = '\0';
+        if (xQueueSend(s_ctrl_q, &it, 0) != pdTRUE) {
+            free(it.req);
             return BLE_ATT_ERR_INSUFFICIENT_RES;   /* busy: the app retries */
         }
         return 0;
@@ -147,12 +194,25 @@ static const struct ble_gatt_svc_def s_svcs[] = {
 /* ------------------------------------------------------------------ ANCS result */
 static void on_ancs_result(bool found)
 {
+    peer_slot_t *sl = slot_find(s_ancs_conn);
     if (found) {
-        s_peer = DP_PEER_IOS;
-        ESP_LOGI(TAG, "peer is an iPhone, notifications via ANCS");
-    } else if (s_peer == DP_PEER_PENDING) {
-        s_peer = DP_PEER_UNKNOWN;
-        ESP_LOGI(TAG, "no ANCS: waiting for the Android companion app");
+        if (sl) {
+            sl->peer = DP_PEER_IOS;
+        }
+        ESP_LOGI(TAG, "peer %d is an iPhone, notifications via ANCS", s_ancs_conn);
+        return;
+    }
+    if (sl && sl->peer == DP_PEER_PENDING) {
+        sl->peer = DP_PEER_UNKNOWN;
+        ESP_LOGI(TAG, "peer %d has no ANCS: waiting for the Android companion app", sl->conn);
+    }
+    /* Free the ANCS session and offer it to another phone still being identified. */
+    s_ancs_conn = BLE_HS_CONN_HANDLE_NONE;
+    ancs_reset();
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE) {
+            ancs_try_start(&s_slots[i]);
+        }
     }
 }
 
@@ -168,26 +228,54 @@ static int gap_event(struct ble_gap_event *event, void *arg)
             advertise();
             return 0;
         }
-        s_conn = event->connect.conn_handle;
-        s_peer = DP_PEER_PENDING;
-        s_encrypted = false;
-        ESP_LOGI(TAG, "connected; handle=%d", s_conn);
-        ble_gattc_exchange_mtu(s_conn, NULL, NULL);
-        if (ble_gap_security_initiate(s_conn) != 0) {
+    {
+        uint16_t c = event->connect.conn_handle;
+        peer_slot_t *sl = NULL;
+        for (int i = 0; i < MAX_PEERS && !sl; i++) {
+            if (s_slots[i].conn == BLE_HS_CONN_HANDLE_NONE) {
+                sl = &s_slots[i];
+            }
+        }
+        if (!sl) {   /* cannot happen: the controller limits connections */
+            ble_gap_terminate(c, BLE_ERR_CONN_LIMIT);
+            return 0;
+        }
+        *sl = (peer_slot_t){ .conn = c, .peer = DP_PEER_PENDING, .encrypted = false };
+        ESP_LOGI(TAG, "connected; handle=%d (%d of %d)", c, slots_used(), MAX_PEERS);
+        ble_gattc_exchange_mtu(c, NULL, NULL);
+        if (ble_gap_security_initiate(c) != 0) {
             ESP_LOGW(TAG, "security could not be initiated, disconnecting");
-            ble_gap_terminate(s_conn, BLE_ERR_REM_USER_CONN_TERM);
+            ble_gap_terminate(c, BLE_ERR_REM_USER_CONN_TERM);
+        }
+        /* Keep advertising while another phone can still connect. */
+        if (slots_used() < MAX_PEERS) {
+            advertise();
         }
         return 0;
+    }
 
-    case BLE_GAP_EVENT_DISCONNECT:
-        ESP_LOGI(TAG, "disconnected; reason=0x%x", event->disconnect.reason);
-        s_conn = BLE_HS_CONN_HANDLE_NONE;
-        s_peer = DP_PEER_NONE;
-        s_encrypted = false;
-        ancs_reset();
-        notify_status(NOTIFY_STATUS_DISCONNECTED);
+    case BLE_GAP_EVENT_DISCONNECT: {
+        uint16_t c = event->disconnect.conn.conn_handle;
+        ESP_LOGI(TAG, "disconnected; handle=%d reason=0x%x", c, event->disconnect.reason);
+        peer_slot_t *sl = slot_find(c);
+        if (sl) {
+            *sl = (peer_slot_t){ .conn = BLE_HS_CONN_HANDLE_NONE, .peer = DP_PEER_NONE };
+        }
+        if (c == s_ancs_conn) {
+            s_ancs_conn = BLE_HS_CONN_HANDLE_NONE;
+            ancs_reset();
+            for (int i = 0; i < MAX_PEERS; i++) {
+                if (s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE) {
+                    ancs_try_start(&s_slots[i]);
+                }
+            }
+        }
+        if (slots_used() == 0) {
+            notify_status(NOTIFY_STATUS_DISCONNECTED);
+        }
         advertise();
         return 0;
+    }
 
     case BLE_GAP_EVENT_ENC_CHANGE:
         if (event->enc_change.status != 0) {
@@ -195,13 +283,26 @@ static int gap_event(struct ble_gap_event *event, void *arg)
                           "run 'bleforget' here and pair again.", event->enc_change.status);
             return 0;
         }
-        s_encrypted = true;
-        if (ble_gap_conn_find(event->enc_change.conn_handle, &desc) == 0) {
-            ESP_LOGI(TAG, "link encrypted (bonded=%d)", desc.sec_state.bonded);
+    {
+        peer_slot_t *sl = slot_find(event->enc_change.conn_handle);
+        if (!sl) {
+            return 0;
         }
-        notify_status(NOTIFY_STATUS_CONNECTED);
-        ancs_start(event->enc_change.conn_handle);
+        bool first = !dp_ble_encrypted();
+        sl->encrypted = true;
+        if (ble_gap_conn_find(sl->conn, &desc) == 0) {
+            ESP_LOGI(TAG, "link %d encrypted (bonded=%d)", sl->conn, desc.sec_state.bonded);
+        }
+        if (first) {
+            notify_status(NOTIFY_STATUS_CONNECTED);
+        }
+        ancs_try_start(sl);
+        if (sl->peer == DP_PEER_PENDING && s_ancs_conn != sl->conn) {
+            /* An iPhone already holds ANCS: this phone uses the companion app. */
+            sl->peer = DP_PEER_UNKNOWN;
+        }
         return 0;
+    }
 
     case BLE_GAP_EVENT_NOTIFY_RX:
         ancs_on_notify_rx(event->notify_rx.conn_handle, event->notify_rx.attr_handle, event->notify_rx.om);
@@ -318,11 +419,11 @@ static void ctrl_task(void *arg)
 {
     char *resp = malloc(CONFIG_API_RESP_MAX + 1);
     for (;;) {
-        char *req;
-        if (xQueueReceive(s_ctrl_q, &req, portMAX_DELAY) != pdTRUE) {
+        ctrl_item_t it;
+        if (xQueueReceive(s_ctrl_q, &it, portMAX_DELAY) != pdTRUE) {
             continue;
         }
-        uint16_t conn = s_conn;
+        char *req = it.req;
         char *args = strchr(req, ' ');
         if (args) {
             *args++ = '\0';
@@ -331,8 +432,8 @@ static void ctrl_task(void *arg)
         memset(req, 0, strlen(req) + (args ? strlen(args) + 1 : 0));   /* may hold secrets */
         free(req);
         resp[len++] = '\n';   /* frame terminator for the app */
-        if (conn != BLE_HS_CONN_HANDLE_NONE && conn == s_conn) {
-            send_response(conn, resp, len);
+        if (slot_find(it.conn)) {   /* still connected */
+            send_response(it.conn, resp, len);
         }
     }
 }
@@ -345,7 +446,10 @@ static void host_task(void *param)
 
 esp_err_t dp_ble_init(void)
 {
-    s_ctrl_q = xQueueCreate(2, sizeof(char *));
+    for (int i = 0; i < MAX_PEERS; i++) {
+        s_slots[i] = (peer_slot_t){ .conn = BLE_HS_CONN_HANDLE_NONE, .peer = DP_PEER_NONE };
+    }
+    s_ctrl_q = xQueueCreate(2, sizeof(ctrl_item_t));
     /* config_api calls may scan WiFi or build the state JSON */
     if (!s_ctrl_q || xTaskCreate(ctrl_task, "ble_ctrl", 4096, NULL, 3, NULL) != pdPASS) {
         return ESP_ERR_NO_MEM;
@@ -388,23 +492,53 @@ esp_err_t dp_ble_init(void)
 
 dp_peer_t dp_ble_peer(void)
 {
-    return s_peer;
+    /* The most "identified" phone: iPhone > Android > unknown > pending. */
+    static const int rank[] = { [DP_PEER_NONE] = 0, [DP_PEER_PENDING] = 1, [DP_PEER_UNKNOWN] = 2,
+                                [DP_PEER_ANDROID] = 3, [DP_PEER_IOS] = 4 };
+    dp_peer_t best = DP_PEER_NONE;
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE && rank[s_slots[i].peer] > rank[best]) {
+            best = s_slots[i].peer;
+        }
+    }
+    return best;
+}
+
+const char *dp_ble_peers_str(void)
+{
+    static char buf[96];
+    buf[0] = '\0';
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn == BLE_HS_CONN_HANDLE_NONE) {
+            continue;
+        }
+        if (buf[0]) {
+            strlcat(buf, " + ", sizeof(buf));
+        }
+        strlcat(buf, dp_ble_peer_str(s_slots[i].peer), sizeof(buf));
+    }
+    return buf[0] ? buf : dp_ble_peer_str(DP_PEER_NONE);
 }
 
 const char *dp_ble_peer_str(dp_peer_t p)
 {
     switch (p) {
     case DP_PEER_NONE:    return "not connected (advertising)";
-    case DP_PEER_PENDING: return "connected, pairing/identifying";
+    case DP_PEER_PENDING: return "pairing";
     case DP_PEER_IOS:     return "iPhone (ANCS)";
-    case DP_PEER_ANDROID: return "Android (companion app)";
-    default:              return "connected, no ANCS, waiting for Android app";
+    case DP_PEER_ANDROID: return "Android (app)";
+    default:              return "phone without ANCS";
     }
 }
 
 bool dp_ble_encrypted(void)
 {
-    return s_encrypted;
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE && s_slots[i].encrypted) {
+            return true;
+        }
+    }
+    return false;
 }
 
 int dp_ble_bond_count(void)
@@ -416,8 +550,10 @@ int dp_ble_bond_count(void)
 
 esp_err_t dp_ble_forget_all(void)
 {
-    if (s_conn != BLE_HS_CONN_HANDLE_NONE) {
-        ble_gap_terminate(s_conn, BLE_ERR_REM_USER_CONN_TERM);
+    for (int i = 0; i < MAX_PEERS; i++) {
+        if (s_slots[i].conn != BLE_HS_CONN_HANDLE_NONE) {
+            ble_gap_terminate(s_slots[i].conn, BLE_ERR_REM_USER_CONN_TERM);
+        }
     }
     return ble_store_clear() == 0 ? ESP_OK : ESP_FAIL;
 }
