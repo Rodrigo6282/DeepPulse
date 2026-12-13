@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter_blue_plus/flutter_blue_plus.dart';
 
+import 'dp_link.dart';
+
 /// UUIDs of the DeepPulse GATT service (docs/ble_protocol.md).
 class DpUuids {
   static String _u(String x) => 'd5e000$x-5d1c-4b6e-9f2a-3c7d8e0b1a42';
@@ -23,7 +25,7 @@ class DpException implements Exception {
 /// One connected DeepPulse. Commands go to the Control characteristic as
 /// "<cmd> <form args>" and the JSON answer comes back on Response, split into
 /// notifications and terminated with '\n' (docs/config_api.md).
-class DeepPulseDevice {
+class DeepPulseDevice implements DpLink {
   DeepPulseDevice(this.device);
 
   final BluetoothDevice device;
@@ -33,9 +35,19 @@ class DeepPulseDevice {
   final _buffer = <int>[];
   Completer<Map<String, dynamic>>? _pending;
   Future<void> _queue = Future.value();
+  @override
   String info = '';
 
+  @override
+  bool get isDemo => false;
+
+  @override
+  Stream<bool> get connection =>
+      device.connectionState.map((s) => s == BluetoothConnectionState.connected);
+
+  @override
   String get name => device.platformName.isEmpty ? 'DeepPulse' : device.platformName;
+  @override
   String get id => device.remoteId.str;
 
   Future<void> connect() async {
@@ -66,6 +78,7 @@ class DeepPulseDevice {
     await _response!.setNotifyValue(true);
   }
 
+  @override
   Future<void> disconnect() async {
     await _respSub?.cancel();
     await device.disconnect();
@@ -93,6 +106,7 @@ class DeepPulseDevice {
       .join('&');
 
   /// Sends one command. Commands are serialized: the device handles one at a time.
+  @override
   Future<Map<String, dynamic>> command(String cmd, [Map<String, Object?> args = const {}]) {
     final run = _queue.then((_) => _send(cmd, encodeArgs(args)));
     _queue = run.then((_) {}, onError: (_) {});
@@ -126,9 +140,11 @@ class DeepPulseDevice {
     return res;
   }
 
+  @override
   Future<Map<String, dynamic>> state() => command('get');
 
   /// "set" with automatic splitting when the request would exceed 512 bytes.
+  @override
   Future<void> set(Map<String, Object?> values) async {
     var batch = <String, Object?>{};
     for (final e in values.entries) {
@@ -143,6 +159,7 @@ class DeepPulseDevice {
     if (batch.isNotEmpty) await command('set', batch);
   }
 
+  @override
   Future<void> syncTime() {
     final now = DateTime.now();
     return command('time', {

@@ -66,3 +66,11 @@ android/app/src/main/kotlin/dev/dsd/deeppulse/
 - La placa atiende a **un teléfono cada vez**.
 - En Android, el servicio de reenvío y la app abren dos conexiones GATT al mismo dispositivo. Android las comparte en un único enlace.
 - Ignora las actualizaciones silenciosas de una notificación (`FLAG_ONLY_ALERT_ONCE`) y los resúmenes de grupo, y no reenvía la misma app más de una vez cada 1,5 s.
+
+## Modo demostración y capturas
+- La app incluye una placa simulada: en la pantalla de búsqueda, «Ver la app en modo demostración».
+- Vista previa web con la placa simulada: `flutter build web -t lib/main_demo.dart` y servir `build/web`.
+- Capturas de todas las pantallas (`test/goldens/`): `flutter test --update-goldens test/screens_test.dart`.
+
+## Compilar en Windows
+Smart App Control bloquea `dart.exe` (no está firmado). Si está activo, compila en GitHub Actions (workflow `app`, que deja el APK como artefacto) o desactívalo en *Seguridad de Windows → Control de aplicaciones y navegador*.
