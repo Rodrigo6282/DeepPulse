@@ -102,6 +102,13 @@ nav button.on{color:var(--txt)}nav button.on span{background:rgba(91,140,255,.22
 .err{color:var(--bad);font-size:13px;margin-top:10px}
 #toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,40px);opacity:0;background:#eff3ff;color:#0b1020;padding:12px 18px;border-radius:14px;font-weight:700;transition:.3s;max-width:90%;z-index:9;pointer-events:none}
 #toast.on{transform:translate(-50%,0);opacity:1}#toast.e{background:var(--bad);color:#fff}
+.pairbox{display:flex;align-items:center;gap:14px;background:var(--hi);border-radius:18px;padding:14px;margin:16px 0 4px}
+.pairbox .orb{width:44px;height:44px}
+.wait{background:var(--acc)!important;animation:br 1.4s ease-in-out infinite}
+.pcard{background:linear-gradient(135deg,rgba(56,219,152,.18),rgba(91,140,255,.12) 60%,var(--card))}
+details.help{margin-top:14px;border-top:1px solid var(--st);padding-top:12px}
+details.help summary{cursor:pointer;font-weight:700;font-size:14px}
+details.help p{color:var(--mut);font-size:13.5px;margin:8px 0 0}
 #off{display:none;background:rgba(255,92,124,.15);color:var(--bad);border-radius:14px;padding:10px 14px;margin-bottom:14px;font-weight:600;font-size:14px}
 </style>
 </head>
@@ -117,6 +124,7 @@ nav button.on{color:var(--txt)}nav button.on span{background:rgba(91,140,255,.22
     <div class="chips" id="h-chips"></div>
     <div class="btns"><button class="btn" style="flex:2" onclick="testFirst()"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Probar aviso</button><button class="btn out" onclick="go(1)">Colores</button></div>
   </div>
+  <div class="card pcard tap" id="pair-card" style="display:none" onclick="openPair()"><div class="row"><div class="badge" style="background:rgba(56,219,152,.18);color:var(--ok)"><svg viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg></div><div class="grow"><div class="title">Vincula tu teléfono</div><div class="mut sm">Para que DeepPulse te avise de tus notificaciones</div></div><span style="color:var(--faint)"><svg viewBox="0 0 24 24"><path d="M10 6 8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z"/></svg></span></div></div>
   <div class="card"><div class="row"><div class="badge" id="b-bg"></div><div class="grow"><div class="title">Batería</div><div class="mut sm" id="b-d"></div></div><span class="pill" id="b-p"></span></div></div>
   <h3>Estado</h3>
   <div class="grid" id="tiles"></div>
@@ -179,7 +187,7 @@ nav button.on{color:var(--txt)}nav button.on span{background:rgba(91,140,255,.22
     <hr><div class="row"><div class="grow"><div class="title">Actualizar automáticamente</div><div class="mut sm">Se instalan solas cuando está conectada al USB</div></div><label class="sw"><input type="checkbox" id="auto_update" onchange="setv('auto_update',+this.checked)"><span></span></label></div>
   </div>
   <div class="card"><div class="row"><div class="badge" style="background:rgba(91,140,255,.15);color:var(--acc)"><svg viewBox="0 0 24 24"><path d="M17.7 7.7 12 2h-1v7.6L6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l4.6-4.6V22h1l5.7-5.7-4.3-4.3zM13 5.8l1.9 1.9L13 9.6zm1.9 10.5L13 18.2v-3.8z"/></svg></div><div class="grow"><div class="title">Teléfonos</div><div class="mut sm" id="p-d"></div></div></div>
-    <div class="btns"><button class="btn bad" onclick="forget()">Olvidar teléfonos</button></div></div>
+    <div class="btns"><button class="btn" style="flex:2" onclick="openPair()">Vincular un teléfono</button><button class="btn bad" onclick="forget()">Olvidar</button></div></div>
   <div class="card"><div class="title">Red del portal</div><div class="mut sm" id="ap-i"></div>
     <div class="pw" style="margin-top:14px"><input type="password" id="ap_pass" maxlength="64" placeholder="Nueva contraseña (8-64)" autocomplete="new-password"><button onclick="peek(this)">Ver</button></div>
     <div class="row" style="margin-top:12px"><span class="grow">Red abierta (sin contraseña)</span><label class="sw"><input type="checkbox" id="ap_open"><span></span></label></div>
@@ -270,8 +278,8 @@ function render(force){
   const ch=S.charger==="CHARGING"?["Cargando por USB","Cargando",C.acc]:S.charger==="COMPLETE"?["Carga completa, puedes desconectar el USB","Llena",C.ok]:["Funcionando con batería (esta placa no mide el %)","Sin USB",C.mut];
   badge($("b-bg"),"bat",ch[2]);$("b-d").textContent=ch[0];pill($("b-p"),ch[1],ch[2]);
   const ws=wifiSt(S.wifi),ss=slackSt(S.slack),os=otaSt(S.ota);
-  const T=[["bt","Teléfono",bleText(),phoneOn()?["Conectado",C.ok]:["Sin teléfono",C.faint],4],["wifi","WiFi",S.wifi.ssid||"Sin red",ws,3],["hash","Slack directo",S.slack.en?"Por WiFi":"Desde el teléfono",ss,3],["sys","Firmware","Versión "+S.fw,os,4]];
-  $("tiles").innerHTML=T.map(t=>`<div class="card tile tap" onclick="go(${t[4]})"><div class="row"><div class="badge" style="color:${t[3][1]===C.faint?C.mut:t[3][1]};background:${t[3][1]}26">${ic(t[0])}</div><span class="grow"></span><span style="color:${C.faint}">${ic("chev",20)}</span></div><span class="grow"></span><div class="mut xs">${t[1]}</div><div class="v">${esc(t[2])}</div><div><span class="pill" style="color:${t[3][1]};background:${t[3][1]}22">${esc(t[3][0])}</span></div></div>`).join("");
+  const T=[["bt","Teléfono",bleText(),phoneOn()?["Conectado",C.ok]:["Sin teléfono",C.faint],phoneOn()?4:"'pair'"],["wifi","WiFi",S.wifi.ssid||"Sin red",ws,3],["hash","Slack directo",S.slack.en?"Por WiFi":"Desde el teléfono",ss,3],["sys","Firmware","Versión "+S.fw,os,4]];
+  $("tiles").innerHTML=T.map(t=>`<div class="card tile tap" onclick="${t[4]==="'pair'"?"openPair()":"go("+t[4]+")"}"><div class="row"><div class="badge" style="color:${t[3][1]===C.faint?C.mut:t[3][1]};background:${t[3][1]}26">${ic(t[0])}</div><span class="grow"></span><span style="color:${C.faint}">${ic("chev",20)}</span></div><span class="grow"></span><div class="mut xs">${t[1]}</div><div class="v">${esc(t[2])}</div><div><span class="pill" style="color:${t[3][1]};background:${t[3][1]}22">${esc(t[3][0])}</span></div></div>`).join("");
   badge($("q-b"),"moon",S.quiet_en?C.acc2:C.faint);
   $("q-d").textContent=S.quiet_en?`De ${two(S.quiet_start)}:00 a ${two(S.quiet_end)}:00 · solo luz`:"Desactivado";$("q-t").textContent=S.time||"--:--";
   // apps
@@ -279,6 +287,8 @@ function render(force){
     return`<div class="card"><div class="app${r.en?"":" off"}" onclick="openApp(${i})"><div class="orb" style="width:48px;height:48px;background:#${r.color};box-shadow:0 0 18px #${r.color}88">${ic(a[1])}</div>
     <div class="grow"><div class="title">${esc(a[0])}</div><div class="mut sm">${r.en?rname(r)+" · "+esc(a[2]):"No avisa"}</div></div>
     <label class="sw" onclick="event.stopPropagation()"><input type="checkbox" ${r.en?"checked":""} onchange="setv('${r.key}_en',+this.checked,this.checked?'${esc(a[0])} avisará':'${esc(a[0])} no avisará')"><span></span></label></div></div>`}).join("");
+  $("pair-card").style.display=phoneOn()?"none":"";
+  pairStatus();
   if(!force&&busy())return;
   // alerts
   for(const k of ["brightness","volume","vib"]){$(k).value=S[k];rv($(k))}
@@ -343,6 +353,42 @@ async function testEdit(){blink();if(await send("set",editArgs()))send("test","r
 async function saveEdit(){const r=S.rules.find(x=>x.key===E.key);Object.assign(r,E);if(await send("set",editArgs(),"Guardado"))closeSheet()}
 function testFirst(){const on=S.rules.filter(r=>r.en);send("test","rule="+(on[0]?on[0].key:"other"),"Mira tu DeepPulse ✨")}
 
+let pairOs=/Android/i.test(navigator.userAgent)?"android":"iphone",pairWas=null;
+const peers=()=>phoneOn()?S.ble.split(" + "):[];
+function openPair(){pairWas=null;openSheet(`<h4>Vincular un teléfono</h4><div class="mut sm">DeepPulse puede estar conectado a dos teléfonos a la vez.</div>
+  <div class="seg" style="margin-top:16px"><button id="po-iphone" onclick="pairTab('iphone')">iPhone</button><button id="po-android" onclick="pairTab('android')">Android</button></div>
+  <div class="pairbox"><div class="orb" id="pair-orb"></div><div class="grow"><div class="title" id="pair-t"></div><div class="mut sm" id="pair-d"></div></div></div>
+  <div id="pair-steps"></div>
+  <details class="help"><summary>DeepPulse no aparece en la lista</summary>
+    <p>Comprueba que el Bluetooth del teléfono está activado y que el DeepPulse está encendido y cerca.</p>
+    <p>Si ya hay dos teléfonos conectados, DeepPulse deja de anunciarse: desconecta uno.</p>
+    <p>Si este teléfono se vinculó antes, olvida DeepPulse en sus ajustes de Bluetooth, pulsa <b>Olvidar teléfonos</b> aquí y vuelve a vincularlo.</p>
+    <div class="btns"><button class="btn bad" onclick="forget()">Olvidar teléfonos</button></div></details>
+  <details class="help"><summary>Está conectado pero no avisa</summary>
+    <p><b>iPhone:</b> en Ajustes › Bluetooth, toca la (i) junto a DeepPulse y activa <b>Compartir notificaciones del sistema</b>. Solo llegan los avisos de las apps que tienen las notificaciones activadas.</p>
+    <p><b>Android:</b> en la app, pestaña Sistema, comprueba que el reenvío de notificaciones está activado y tiene permiso.</p>
+    <p>Revisa también que esa app esté activada en la pestaña <b>Apps</b> y que no estés en el horario de silencio.</p></details>
+  <div class="btns"><button class="btn out" onclick="closeSheet()">Cerrar</button><button class="btn" style="flex:2" id="pair-test" onclick="testFirst()">${ic("play")}Probar aviso</button></div>`);pairTab(pairOs)}
+function pairTab(os){pairOs=os;$("po-iphone").classList.toggle("on",os==="iphone");$("po-android").classList.toggle("on",os==="android");
+  const st=(n,h)=>`<div class="stepn"><b>${n}</b><div>${h}</div></div>`;
+  $("pair-steps").innerHTML=os==="iphone"
+   ?st(1,"Deja esta página abierta y ve a <b>Ajustes › Bluetooth</b>. El Bluetooth tiene que estar activado.")
+   +st(2,"En <b>Otros dispositivos</b>, toca <b>DeepPulse</b> y después <b>Vincular</b>.")
+   +st(3,"Si pregunta si DeepPulse puede recibir las notificaciones del iPhone, toca <b>Permitir</b>.")
+   +st(4,"Vuelve aquí. En unos segundos verás <b>iPhone conectado</b>. No hace falta instalar ninguna app.")
+   :st(1,"Android necesita la <b>app DeepPulse</b> para enviar las notificaciones. Instala el archivo APK que te hayan dado.")
+   +st(2,"Abre la app, toca <b>DeepPulse</b> en la lista y acepta la vinculación. No lo vincules desde los ajustes de Bluetooth de Android.")
+   +st(3,"En la pestaña <b>Sistema</b> de la app, activa <b>Reenviar notificaciones</b> y da el permiso de acceso a las notificaciones.")
+   +st(4,"Vuelve aquí. En unos segundos verás <b>Android conectado</b>.");
+  pairStatus()}
+function pairStatus(){const o=$("pair-orb");if(!o||!sheetOpen)return;const ps=peers(),ok=ps.some(p=>/iPhone|Android/.test(p));
+  const names=ps.map(p=>p.startsWith("iPhone")?"iPhone":p.startsWith("Android")?"Android":p==="pairing"?"emparejando…":"teléfono sin identificar");
+  if(ok){glow(o,"38db98",true);o.classList.remove("wait");o.innerHTML="✓";$("pair-t").textContent=names.filter(n=>/iPhone|Android/.test(n)).join(" y ")+" conectado";
+    $("pair-d").textContent="Listo. Pulsa Probar aviso para comprobarlo.";if(pairWas===false)toast("¡Teléfono vinculado! 🎉")}
+  else{o.style.boxShadow="none";o.classList.add("wait");o.innerHTML=ic("bt",22);
+    $("pair-t").textContent=ps.length?"Conectando: "+names.join(", "):"Esperando un teléfono…";
+    $("pair-d").textContent=ps.length?"Termina los pasos en el teléfono.":"Sigue los pasos de abajo."}
+  pairWas=ok}
 function openWifi(){openSheet(`<h4>WiFi de casa</h4><div class="mut sm">DeepPulse solo se conecta a redes de 2,4 GHz.</div>
   <div class="lbl">Redes cercanas</div><div id="nets"><div class="mut sm">Buscando…</div></div>
   <div class="lbl">Red</div><input type="text" id="n-ssid" maxlength="32" value="${esc(S.wifi.ssid)}" placeholder="Nombre de la red" autocomplete="off">
