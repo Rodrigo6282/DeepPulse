@@ -18,11 +18,13 @@ El portal tiene el mismo diseño y las mismas pestañas que la app (barra inferi
 
 | Pestaña | Qué se configura |
 |---|---|
-| Inicio | Estado general: apps que avisan, «Probar aviso», batería (estado del cargador; rev.A no mide el %), teléfono, WiFi, Slack, firmware y horario de silencio |
+| Inicio | Si no hay ningún teléfono conectado, tarjeta «Vincula tu teléfono». Estado general: apps que avisan, «Probar aviso», batería (estado del cargador; rev.A no mide el %), teléfono, WiFi, Slack, firmware y horario de silencio |
 | Apps | Activar o desactivar cada regla (Llamadas, WhatsApp, Slack, Discord, Messenger, Otras apps). Al tocarla: color (paleta o libre), ritmo (Suave, Doble, Triple, Largo, Insistente) y ajuste fino de pitidos, duración, pausa y repeticiones. «Probar» guarda la regla y la reproduce |
 | Aviso | Brillo del LED; sonido y volumen; vibración e intensidad; horario de silencio con barra de 24 h y «Poner en hora»; qué hay conectado en J2 y en TP4 |
 | Conexión | Interruptor del WiFi (apagarlo alarga la batería), WiFi de casa con búsqueda de redes, Slack directo con token `xapp-` (ver [`slack.md`](slack.md)) |
-| Sistema | Actualizaciones ([`ota.md`](ota.md)), teléfonos emparejados, contraseña de la red del portal, reiniciar, cerrar el portal |
+| Sistema | «Vincular un teléfono», actualizaciones ([`ota.md`](ota.md)), teléfonos emparejados, contraseña de la red del portal, reiniciar, cerrar el portal |
+
+**Vincular un teléfono:** hoja guiada con pestañas iPhone y Android, estado en tiempo real (avisa cuando el teléfono queda conectado), ayuda si no aparece o no avisa y botón «Probar aviso». El iPhone se vincula en Ajustes › Bluetooth › DeepPulse y no necesita app. Android necesita la app para reenviar las notificaciones.
 
 El estado se actualiza cada 3 s. Los interruptores, deslizadores y selectores se guardan al momento; el editor de cada app, el WiFi, el token y la contraseña del portal tienen su propio botón. Todo queda en NVS y sobrevive a reinicios.
 
