@@ -43,6 +43,7 @@ Antes de flashear, ajusta `upload_port`/`monitor_port` en `firmware/platformio.i
 | 5. App Flutter (iOS + Android) | escrita, sin compilar |
 
 ## Documentación
+- [docs/user_manual.md](docs/user_manual.md): manual de usuario del dispositivo y del portal (en inglés)
 - [docs/hardware_review_revA.md](docs/hardware_review_revA.md): revisión de la placa rev.A y problemas conocidos
 - [docs/bringup_revA.md](docs/bringup_revA.md): procedimiento de pruebas
 - [docs/ble_protocol.md](docs/ble_protocol.md): protocolo BLE y reglas por app
